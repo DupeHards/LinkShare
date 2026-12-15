@@ -10,7 +10,7 @@ public partial class MainWindow : Window
 {
     readonly Inventory inventory;
     readonly ObservableCollection<string> queue = [];
-    readonly string[] pages = ["Postes", "Clients et sites", "Partages locaux", "Transferts"];
+    readonly string[] pages = ["Postes", "Clients et sites", "Partages locaux", "Transferts", "Réseau"];
     record Group(string Client, string Site, int Count);
     Group? filter;
     bool busy;
@@ -24,9 +24,9 @@ public partial class MainWindow : Window
             bool smoke = args.Contains("--smoke");
             var folder = smoke ? Directory.CreateTempSubdirectory().FullName :
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LinkShare");
-            var window = new MainWindow(new Inventory(folder));
+            var window = new MainWindow(new Inventory(folder),folder);
             if (!smoke) return app.Run(window);
-            foreach (int i in new[] { 0, 1, 3 })
+            foreach (int i in new[] { 0, 1, 3, 4 })
             {
                 window.Nav.SelectedIndex = i;
                 window.Measure(new Size(1100,740));
@@ -45,9 +45,11 @@ public partial class MainWindow : Window
         }
     }
 
-    public MainWindow(Inventory data)
+    public MainWindow(Inventory data, string folder)
     {
         inventory = data;
+        networkFolder = folder;
+        Closed += (_,_) => StopNetwork();
         InitializeComponent();
         Computer.Text = Host.Text = Environment.MachineName;
         Queue.ItemsSource = queue;
@@ -62,13 +64,14 @@ public partial class MainWindow : Window
     {
         int i = Nav.SelectedIndex;
         if (i < 0) return;
-        FrameworkElement[] views = [Machines, Sites, Shares, Files];
+        FrameworkElement[] views = [Machines, Sites, Shares, Files, NetworkView];
         foreach (var view in views) view.Visibility = view == views[i] ? Visibility.Visible : Visibility.Collapsed;
         TitleLabel.Text = pages[i];
         ContextLabel.Text = i switch {
             0 when filter != null => filter.Client + "   /   " + filter.Site,
             0 or 1 => "INVENTAIRE LOCAL",
             2 => Environment.MachineName + "   /   LECTURE SEULE",
+            4 => "LINKSHARE   /   CONNEXIONS",
             _ => "COPIE DE FICHIERS" };
         if (i == 2) RefreshShares(sender, e);
         if (i < 2) Reload();

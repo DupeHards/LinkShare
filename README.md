@@ -1,4 +1,6 @@
-# LinkShare 0.1.1
+# LinkShare 0.2
+
+La vue Réseau permet de découvrir les instances locales, d'associer deux identités par IP ou DNS et de vérifier leur présence via TLS mutuel. Voir [le guide de connexion](LISEZMOI.md). Les copies utilisent toujours les dossiers locaux ou SMB.
 
 LinkShare regroupe un inventaire de postes par client et site, une liste des partages Windows locaux et une file de copie vers un dossier local ou SMB existant.
 

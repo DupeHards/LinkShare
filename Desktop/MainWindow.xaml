@@ -43,7 +43,7 @@
    <DockPanel>
     <StackPanel DockPanel.Dock="Top">
      <TextBlock FontSize="26" FontWeight="SemiBold" Margin="8,0,0,4"><Run Foreground="#64E5CB">◈ </Run>LinkShare</TextBlock>
-     <TextBlock Text="ADMINISTRATION   /   0.1.1" FontSize="11" Foreground="#91A7CA" Margin="10,0,0,38"/>
+     <TextBlock Text="ADMINISTRATION   /   0.2" FontSize="11" Foreground="#91A7CA" Margin="10,0,0,38"/>
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom">
      <TextBlock Text="POSTE LOCAL" FontSize="11" Foreground="#91A7CA"/>
@@ -108,6 +108,39 @@
       <GridViewColumn Header="Partage réseau" Width="310" DisplayMemberBinding="{Binding Network}"/>
       <GridViewColumn Header="Dossier local" Width="330" DisplayMemberBinding="{Binding Path}"/>
      </GridView></ListView.View></ListView>
+    </DockPanel>
+    <DockPanel x:Name="NetworkView">
+     <StackPanel DockPanel.Dock="Top">
+      <DockPanel>
+       <Button DockPanel.Dock="Right" x:Name="Toggle" Click="ToggleNetwork" Background="#3159BF" Content="Activer le réseau"/>
+       <StackPanel>
+        <TextBlock Text="Mon identité" Foreground="#64E5CB"/>
+        <TextBox x:Name="MyCode" IsReadOnly="True" Text="Réseau désactivé" FontFamily="Consolas" BorderThickness="0"/>
+       </StackPanel>
+      </DockPanel>
+      <TextBlock x:Name="NetworkState" Text="Activez le réseau sur les deux postes pour les découvrir." Margin="0,10" Foreground="#BACBE9" TextWrapping="Wrap"/>
+      <Border Background="#192339" CornerRadius="10" Padding="14" x:Name="PairPanel" IsEnabled="False">
+       <StackPanel>
+        <TextBlock Text="Sélectionnez un poste ou indiquez son IP ou DNS. Échangez vos codes sur un canal de confiance et validez sur chaque poste." TextWrapping="Wrap"/>
+        <DockPanel Margin="0,10,0,0">
+         <Button DockPanel.Dock="Right" Content="Associer" Click="Pair" VerticalAlignment="Bottom"/>
+         <StackPanel DockPanel.Dock="Left" Width="175"><TextBlock Text="IP ou DNS"/><TextBox x:Name="Address"/></StackPanel>
+         <StackPanel><TextBlock Text="Code du poste distant"/><TextBox x:Name="RemoteCode" FontFamily="Consolas"/></StackPanel>
+        </DockPanel>
+       </StackPanel>
+      </Border>
+     </StackPanel>
+     <DockPanel DockPanel.Dock="Bottom">
+      <Button DockPanel.Dock="Right" Click="Revoke" Content="Révoquer la sélection"/>
+      <TextBlock Text="Détection locale toutes les 5 secondes" Foreground="#A5B9DA" VerticalAlignment="Center"/>
+     </DockPanel>
+     <ListView x:Name="Nodes" SelectionMode="Single" SelectionChanged="SelectPeer">
+      <ListView.View><GridView>
+       <GridViewColumn Header="Adresse" Width="215" DisplayMemberBinding="{Binding Address}"/>
+       <GridViewColumn Header="État" Width="235" DisplayMemberBinding="{Binding State}"/>
+       <GridViewColumn Header="Identité" Width="150" DisplayMemberBinding="{Binding ShortCode}"/>
+      </GridView></ListView.View>
+     </ListView>
     </DockPanel>
     <DockPanel x:Name="Files">
      <Border DockPanel.Dock="Top" CornerRadius="12" Background="#192D46" Padding="24" AllowDrop="True" Drop="DropFiles">

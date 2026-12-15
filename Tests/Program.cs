@@ -6,6 +6,7 @@ static void Check(bool success, string name)
     Console.WriteLine("OK  " + name);
 }
 
+try {
 var dir = Directory.CreateTempSubdirectory();
 try
 {
@@ -42,3 +43,38 @@ try
         "Copies concurrentes sans résidu");
 }
 finally { dir.Delete(true); }
+
+var left = Directory.CreateTempSubdirectory();
+var right = Directory.CreateTempSubdirectory();
+try
+{
+    using var a = PeerNetwork.Generate();
+    using var b = PeerNetwork.Generate();
+    using var one = new PeerNetwork(a,left.FullName,true);
+    using var two = new PeerNetwork(b,right.FullName,true);
+    using var beacon = new System.Net.Sockets.UdpClient();
+    var endpoint = new System.Net.IPEndPoint(System.Net.IPAddress.Loopback,one.LocalPort);
+    foreach (string message in new[] { "LS2:invalid", "LS2:"+one.Code, "LS2:"+two.Code })
+        await beacon.SendAsync(System.Text.Encoding.ASCII.GetBytes(message),endpoint);
+    for (int i=0; i<40 && one.Discovered().Length==0; i++) await Task.Delay(50);
+    Check(one.Discovered().Single().Code == two.Code && one.Peers.Length == 0,
+        "Découverte UDP sans confiance implicite");
+    one.Trust("127.0.0.1",two.Code);
+    var peer = one.Peers.Single();
+    Check(!await one.Online(peer,two.LocalPort),"Pairage unilatéral refusé");
+    two.Trust("localhost",one.Code);
+    Check(await one.Online(peer,two.LocalPort),"Présence TLS mutuelle");
+    Check(await two.Online(two.Peers.Single(),one.LocalPort),"Présence par DNS");
+    using var other = PeerNetwork.Generate();
+    using var impostor = new PeerNetwork(other,right.FullName,true);
+    Check(!await one.Online(peer,impostor.LocalPort),"Certificat remplacé refusé");
+    two.Forget(one.Code);
+    Check(!await one.Online(peer,two.LocalPort),"Révocation effective");
+}
+finally { left.Delete(true); right.Delete(true); }
+}
+catch (Exception error)
+{
+    Console.Error.WriteLine(error);
+    Environment.ExitCode = 1;
+}

@@ -22,3 +22,5 @@ inventaire.xml*
 *.db
 *.db-*
 artifacts/
+identity.bin
+peers.json*
