@@ -46,6 +46,7 @@ public partial class MainWindow
             network = new PeerNetwork(identity,networkFolder);
             network.RequestFolder = AskFolder;
             network.Receiving = ReceiveStatus;
+            network.Received = (peer,parcel,result) => Dispatcher.InvokeAsync(() => Record("Réception",peer,parcel,result));
             Toggle.Content = "Désactiver";
             PairPanel.IsEnabled = true;
             MyCode.Text = network.Code;

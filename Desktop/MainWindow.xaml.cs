@@ -10,7 +10,7 @@ public partial class MainWindow : Window
 {
     readonly Inventory inventory;
     readonly ObservableCollection<string> queue = [];
-    readonly string[] pages = ["Postes", "Clients et sites", "Partages locaux", "Copie SMB", "Réseau", "Envoi direct"];
+    readonly string[] pages = ["Postes", "Clients et sites", "Partages locaux", "Copie SMB", "Réseau", "Envoi direct", "Historique"];
     record Group(string Client, string Site, int Count);
     Group? filter;
     bool busy;
@@ -22,11 +22,19 @@ public partial class MainWindow : Window
         {
             var app = new Application();
             bool smoke = args.Contains("--smoke");
+            string[] paths = args.FirstOrDefault() == "--send" ? args.Skip(1).ToArray() : [];
+            using var instance = new Mutex(false,smoke ? null : Instance,out bool first);
+            if (!smoke && !first) { Forward(paths); return 0; }
             var folder = smoke ? Directory.CreateTempSubdirectory().FullName :
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LinkShare");
             var window = new MainWindow(new Inventory(folder),folder);
-            if (!smoke) return app.Run(window);
-            foreach (int i in new[] { 0, 1, 3, 4, 5 })
+            if (!smoke)
+            {
+                window.StartIntegration();
+                if (paths.Length > 0) window.ShowSelection(paths);
+                return app.Run(window);
+            }
+            foreach (int i in new[] { 0, 1, 3, 4, 5, 6 })
             {
                 window.Nav.SelectedIndex = i;
                 window.Measure(new Size(1100,740));
@@ -49,6 +57,7 @@ public partial class MainWindow : Window
     {
         inventory = data;
         networkFolder = folder;
+        history = new History(folder);
         Closed += (_,_) => StopNetwork();
         InitializeComponent();
         Computer.Text = Host.Text = Environment.MachineName;
@@ -65,7 +74,7 @@ public partial class MainWindow : Window
     {
         int i = Nav.SelectedIndex;
         if (i < 0) return;
-        FrameworkElement[] views = [Machines, Sites, Shares, Files, NetworkView, Direct];
+        FrameworkElement[] views = [Machines, Sites, Shares, Files, NetworkView, Direct, Journal];
         foreach (var view in views) view.Visibility = view == views[i] ? Visibility.Visible : Visibility.Collapsed;
         TitleLabel.Text = pages[i];
         ContextLabel.Text = i switch {
@@ -74,9 +83,11 @@ public partial class MainWindow : Window
             2 => Environment.MachineName + "   /   LECTURE SEULE",
             4 => "LINKSHARE   /   CONNEXIONS",
             5 => "POSTES ASSOCIÉS   /   TLS",
+            6 => "TRANSFERTS DIRECTS   /   500 DERNIÈRES OPÉRATIONS",
             _ => "COPIE DE FICHIERS" };
         if (i == 2) RefreshShares(sender, e);
         if (i == 5 && !sending) RefreshRecipients();
+        if (i == 6) Records.ItemsSource = history.Recent();
         if (i < 2) Reload();
     }
 

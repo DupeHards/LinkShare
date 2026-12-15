@@ -1,14 +1,26 @@
-# Utiliser LinkShare 0.3
+# Utiliser LinkShare 0.4
+
+## Piloter les transferts directs
+
+Installer la v0.4 sur chaque poste. Les identités et associations de la v0.3 restent valables. La copie SMB conserve son fonctionnement propre.
+
+- **File** — Pendant un envoi, préparer une autre sélection et cliquer sur Ajouter à la file. Le compteur affiche les prochains lots. Les lots partent dans leur ordre d'ajout, avec quatre destinataires simultanés par lot. La file reste en mémoire pendant la session.
+- **Pause** — Suspendre les données sortantes et les lots suivants. Reprendre conserve la session TLS. Les demandes d'accord, la préparation et la vérification finale continuent.
+- **Débit** — Saisir une limite totale en Kio/s et cliquer sur Appliquer. Par exemple, 1 024 correspond à 1 Mio/s pour l'ensemble des envois directs. La valeur 0 désactive la limite.
+- **Coupure** — LinkShare tente deux reconnexions, après 5 puis 10 secondes. Le destinataire confirme la nouvelle demande. Si nécessaire, renvoyer la même sélection inchangée depuis le même poste, dans le même ordre. En cas de perte de confirmation finale, vérifier le dossier reçu avant tout nouvel envoi.
+- **Stockage** — Les blocs complets restent en clair sous %LOCALAPPDATA%\\LinkShare\\reprises. Prévoir la taille du lot sur le disque du profil et sur la destination. Le cache est retiré après vérification réussie ou corruption détectée. Pour supprimer les reprises abandonnées, désactiver le réseau et choisir Historique puis Purger les reprises.
+- **Historique** — Les résultats des transferts directs sont conservés dans historique.db. Les 500 derniers sont affichés, y compris les refus. La colonne Octets indique la taille prévue du lot.
+- **Windows** — Dans Historique, régler les notifications de session et activer le clic droit pour l'utilisateur courant. Conserver le dossier extrait à un emplacement fixe. Dans l'Explorateur, utiliser Envoyer avec LinkShare, éventuellement sous Afficher plus d'options. Le raccourci prépare la sélection sans l'envoyer. Retirer le clic droit avant de déplacer le programme. L'affichage des notifications dépend des réglages Windows.
 
 ## Envoyer directement des fichiers et des dossiers
 
-1. Utiliser la v0.3 sur chaque PC et associer les postes dans Réseau comme décrit ci-dessous.
+1. Utiliser la v0.4 sur chaque PC et associer les postes dans Réseau comme décrit ci-dessous.
 2. Dans Envoi direct, déposer la sélection dans la zone bleue ou utiliser les boutons Fichiers et Dossier. Tout le contenu des dossiers est inclus, y compris les fichiers cachés.
 3. Cocher un ou plusieurs postes associés et cliquer sur Envoyer. LinkShare calcule les empreintes SHA-256, puis propose la sélection à chaque poste. Les chemins relatifs, tailles et empreintes sont communiqués au poste associé avant acceptation.
 4. Chaque destinataire dispose de trois minutes pour accepter et choisir un dossier. Refuser ou annuler ne bloque pas les autres postes. Un seul envoi entrant est traité à la fois sur chaque PC.
 5. Suivre la progression, le débit moyen et le temps restant par poste. La confirmation finale indique que tous les fichiers ont été vérifiés et enregistrés dans un nouveau sous-dossier LinkShare daté. Si la confirmation se perd, vérifier le dossier avant de relancer.
 
-Les lots sont limités à 10 000 éléments, 64 niveaux et 4 Mio de métadonnées. Les liens, jonctions et chemins en double sont refusés. Quatre destinataires au maximum sont servis en parallèle. Après une coupure, relancer le lot. Un arrêt brutal peut laisser un dossier .partial. Les données reçues ne sont jamais ouvertes automatiquement.
+Les lots sont limités à 10 000 éléments, 64 niveaux et 4 Mio de métadonnées. Les liens, jonctions et chemins en double sont refusés. Un arrêt brutal pendant la vérification peut laisser un dossier .partial. Les données reçues ne sont jamais ouvertes automatiquement.
 
 ## Associer deux postes
 

@@ -1,4 +1,6 @@
-# LinkShare 0.3
+# LinkShare 0.4
+
+La v0.4 ajoute une file de lots, la pause des envois directs, une limite de débit globale, la reprise des blocs reçus, un historique SQLite et les intégrations Windows. Utiliser la v0.4 aux deux extrémités.
 
 La vue Réseau permet de découvrir les instances locales, d'associer deux identités par IP ou DNS et de vérifier leur présence via TLS mutuel. Envoi direct transfère fichiers et dossiers entre postes associés, avec accord de chaque destinataire et vérification SHA-256. La copie SMB reste disponible séparément. Voir [le guide de connexion](LISEZMOI.md).
 

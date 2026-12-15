@@ -45,6 +45,7 @@ try
 finally { dir.Delete(true); }
 
 await DirectTests.Run();
+await ResumeTests.Run();
 if (args.Contains("--files-only")) return;
 var left = Directory.CreateTempSubdirectory();
 var right = Directory.CreateTempSubdirectory();
@@ -75,14 +76,19 @@ try
     try { await one.Send(peer,offer,_=>{},two.LocalPort); throw new Exception("Refus ignoré"); }
     catch (IOException e) when (e.Message == "Envoi refusé") { Check(!Directory.EnumerateFileSystemEntries(destination).Any(),"Offre refusée"); }
     two.RequestFolder = (_,_) => Task.FromResult<string?>(destination);
+    string resumePath = Path.Combine(right.FullName,"reprises",one.Code+"-"+offer.Key+".part");
+    Directory.CreateDirectory(Path.GetDirectoryName(resumePath)!);
+    File.WriteAllBytes(resumePath,File.ReadAllBytes(sample)[..4]);
+    bool resumed = false;
     using var thirdIdentity = PeerNetwork.Generate();
     var thirdFolder = left.CreateSubdirectory("third").FullName;
     using var third = new PeerNetwork(thirdIdentity,thirdFolder,true);
     third.Trust("127.0.0.1",one.Code);
     one.Trust("localhost",third.Code);
     third.RequestFolder = (_,_) => Task.FromResult<string?>(thirdFolder);
-    await Task.WhenAll(one.Send(peer,offer,_=>{},two.LocalPort),
+    await Task.WhenAll(one.Send(peer,offer,message=>resumed |= message.StartsWith("Reprise à 4 "),two.LocalPort),
         one.Send(one.Peers.Single(p=>p.Code==third.Code),offer,_=>{},third.LocalPort));
+    Check(resumed && !File.Exists(resumePath),"Reprise TLS sur un seul des deux destinataires");
     Check(File.ReadAllText(Directory.GetFiles(thirdFolder,"Exemple.txt",SearchOption.AllDirectories).Single()) == "LinkShare v0.3","Deux destinataires simultanés");
     Check(File.ReadAllText(Directory.GetFiles(destination,"Exemple.txt",SearchOption.AllDirectories).Single()) == "LinkShare v0.3","Envoi direct TLS et accusé de réception");
     using var other = PeerNetwork.Generate();

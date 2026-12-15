@@ -10,7 +10,7 @@ L'objectif est de transférer des fichiers et d'administrer les partages SMB de 
 | 0.1.1 | Séparer Desktop, Core et Tests. Migrer vers .NET 10 et SQLite, préserver le XML, moderniser la navigation et automatiser les contrôles Windows. Valider sur deux PC. |
 | 0.2 | Découvrir les postes sur le réseau local, ajouter une IP ou un DNS sur réseau routé ou VPN, afficher la présence, gérer identité unique, appairage et chiffrement. |
 | 0.3 | Envoyer directement fichiers et dossiers à plusieurs postes. Accepter ou refuser, choisir la destination, afficher progression, débit et temps restant, vérifier l'intégrité. |
-| 0.4 | Gérer pause, reprise après coupure, historique, file d'attente, limitation de débit, notifications et menu Envoyer avec LinkShare. |
+| 0.4 | Pause et reprise, historique, file d'attente, débit global, notifications et menu Envoyer avec LinkShare. Valider sur deux PC avec une coupure réseau réelle. |
 | 0.5 | Importer, créer, modifier et supprimer des partages. Gérer les droits SMB et NTFS, groupes Active Directory, droits effectifs et sauvegarde des configurations. |
 | 0.6 | Monter des lecteurs sur les postes autorisés, choisir les lettres, gérer les conflits, la reconnexion, les déploiements groupés et différés. |
 | 0.7 | Isoler les données par client, organiser sites et équipements, filtrer, rechercher, importer et exporter les configurations. |

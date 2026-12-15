@@ -43,7 +43,7 @@
    <DockPanel>
     <StackPanel DockPanel.Dock="Top">
      <TextBlock FontSize="26" FontWeight="SemiBold" Margin="8,0,0,4"><Run Foreground="#64E5CB">◈ </Run>LinkShare</TextBlock>
-     <TextBlock Text="ADMINISTRATION   /   0.3" FontSize="11" Foreground="#91A7CA" Margin="10,0,0,38"/>
+     <TextBlock Text="ADMINISTRATION   /   0.4" FontSize="11" Foreground="#91A7CA" Margin="10,0,0,18"/>
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom">
      <TextBlock Text="POSTE LOCAL" FontSize="11" Foreground="#91A7CA"/>
@@ -69,6 +69,21 @@
    </StackPanel>
    <TextBlock DockPanel.Dock="Bottom" x:Name="Incoming" Foreground="#64E5CB" TextWrapping="Wrap" Margin="0,8,0,0"/>
    <Grid>
+    <DockPanel x:Name="Journal">
+     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+      <Button x:Name="ExplorerButton" Content="Activer le clic droit" Click="ChangeMenu"/>
+      <CheckBox x:Name="Notifications" Foreground="White" Content="Notifications Windows" IsChecked="True" Margin="20,12"/>
+      <Button Content="Purger les reprises" Click="Purge"/>
+     </StackPanel>
+     <ListView x:Name="Records"><ListView.View><GridView>
+      <GridViewColumn Header="Date" Width="170" DisplayMemberBinding="{Binding Date}"/>
+      <GridViewColumn Header="Sens" Width="95" DisplayMemberBinding="{Binding Direction}"/>
+      <GridViewColumn Header="Poste" Width="140" DisplayMemberBinding="{Binding Address}"/>
+      <GridViewColumn Header="Contenu" Width="180" DisplayMemberBinding="{Binding Names}"/>
+      <GridViewColumn Header="Octets" Width="110" DisplayMemberBinding="{Binding Bytes}"/>
+      <GridViewColumn Header="Résultat" Width="460" DisplayMemberBinding="{Binding Status}"/>
+     </GridView></ListView.View></ListView>
+    </DockPanel>
     <DockPanel x:Name="Direct">
      <Border DockPanel.Dock="Top" Background="#192D46" Padding="16" CornerRadius="12" AllowDrop="True" Drop="DropDirect" x:Name="DropArea">
       <StackPanel>
@@ -84,7 +99,14 @@
       <Button DockPanel.Dock="Right" Content="Envoyer" Background="#3159BF" x:Name="SendButton" Click="SendDirect"/>
       <TextBlock x:Name="Summary" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#BACBE9"/>
      </DockPanel>
-     <ListBox DockPanel.Dock="Bottom" x:Name="Results" Background="#101625" Foreground="#64E5CB" BorderThickness="0" MaxHeight="110"/>
+     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal">
+      <Button x:Name="PauseButton" Content="Pause" Click="Pause" IsEnabled="False" Margin="0,0,10,0"/>
+      <TextBlock Text="Débit total en Kio/s" VerticalAlignment="Center"/>
+      <TextBox x:Name="Rate" Text="0" Width="86" Margin="8,0" ToolTip="0 = sans limite"/>
+      <Button Content="Appliquer" Click="ApplyRate"/>
+      <Button x:Name="Pending" Margin="10,0,0,0" Content="0 en attente" Click="ViewQueue"/>
+     </StackPanel>
+     <ListBox DockPanel.Dock="Bottom" x:Name="Results" Background="#101625" Foreground="#64E5CB" BorderThickness="0" MaxHeight="95"/>
      <Grid Margin="0,14,0,0">
       <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
       <DockPanel Margin="0,0,12,0">

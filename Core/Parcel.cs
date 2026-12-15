@@ -14,7 +14,7 @@ public record Meter(long Bytes, long Total, double Rate)
         (Rate > 0 ? $"{Math.Ceiling((Total - Bytes) / Rate):N0} s restantes" : "calcul en cours");
 }
 
-public sealed class Parcel
+public sealed partial class Parcel
 {
     const int MaxBytes = 4 * 1024 * 1024;
     readonly string[] sources;

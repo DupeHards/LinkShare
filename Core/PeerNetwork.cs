@@ -182,7 +182,7 @@ public sealed class PeerNetwork : IDisposable
             var buffer = new byte[8];
             await tls.ReadExactlyAsync(buffer,limit.Token);
             if (!Valid(tls.RemoteCertificate,null)) return;
-            if (buffer.AsSpan().SequenceEqual("LS3-SEND"u8))
+            if (buffer.AsSpan().SequenceEqual("LS4-SEND"u8))
                 await ReceiveParcel(tls,limit);
             else if (buffer.AsSpan().SequenceEqual("LS2-PING"u8))
                 await tls.WriteAsync("LS2-PONG"u8.ToArray(),limit.Token);
@@ -194,6 +194,8 @@ public sealed class PeerNetwork : IDisposable
 
     public Func<Peer,Parcel,Task<string?>>? RequestFolder { get; set; }
     public Action<string,bool>? Receiving { get; set; }
+    public Action<Peer,Parcel,string>? Received { get; set; }
+    public Flow Traffic { get; } = new();
     readonly SemaphoreSlim incoming = new(1);
 
     async Task ReceiveParcel(SslStream tls,CancellationTokenSource limit)
@@ -205,33 +207,59 @@ public sealed class PeerNetwork : IDisposable
             return;
         }
         bool accepted = false;
+        Peer? source = null;
+        Parcel? offered = null;
         try
         {
             limit.CancelAfter(TimeSpan.FromSeconds(30));
             var parcel = await Parcel.ReadOffer(tls,token);
             if (!peers.TryGetValue(Id(tls.RemoteCertificate!),out var peer)) return;
+            source = peer;
+            offered = parcel;
             limit.CancelAfter(TimeSpan.FromMinutes(3));
             var folder = await RequestFolder(peer,parcel).WaitAsync(token);
             if (!Valid(tls.RemoteCertificate,null)) return;
-            if (folder == null) { await tls.WriteAsync(new byte[]{0},token); return; }
+            if (folder == null) { Received?.Invoke(peer,parcel,"Refusé"); await tls.WriteAsync(new byte[]{0},token); return; }
             accepted = true;
             Receiving?.Invoke("Réception de " + peer.Address,true);
             limit.CancelAfter(TimeSpan.FromSeconds(60));
             await tls.WriteAsync(new byte[]{1},token);
-            var path = await parcel.MoveData(tls,folder,m => Receiving?.Invoke(peer.Address+" · "+m,true),
+            var cache = Path.Combine(Path.GetDirectoryName(file)!,"reprises",peer.Code+"-"+parcel.Key+".part");
+            var path = await parcel.Download(tls,cache,folder,m => Receiving?.Invoke(peer.Address+" · "+m,true),
                 limit,() => Valid(tls.RemoteCertificate,null));
             Receiving?.Invoke("Réception vérifiée · "+path,false);
             accepted = false;
+            Received?.Invoke(peer,parcel,"Vérifié · "+path);
             await tls.WriteAsync(new byte[]{1},token);
         }
         catch (Exception ex)
         {
             if (accepted) Receiving?.Invoke("Réception interrompue · "+ex.Message,false);
+            if (accepted && source != null && offered != null) Received?.Invoke(source,offered,"Interrompu · "+ex.Message);
         }
         finally { incoming.Release(); }
     }
 
     public async Task Send(Peer peer, Parcel parcel, Action<string> report, int port = Port)
+    {
+        for (int attempt=0;;attempt++)
+        {
+            bool retry = true;
+            try
+            {
+                await SendOnce(peer,parcel,report,port,() => retry = false);
+                return;
+            }
+            catch (Exception ex) when (retry && attempt < 2 && !stop.IsCancellationRequested &&
+                ex is IOException or SocketException or OperationCanceledException)
+            {
+                report($"Connexion interrompue · nouvelle tentative {attempt+1}/2");
+                await Task.Delay(TimeSpan.FromSeconds(5*(attempt+1)),stop.Token);
+            }
+        }
+    }
+
+    async Task SendOnce(Peer peer, Parcel parcel, Action<string> report, int port, Action noRetry)
     {
         if (!peers.TryGetValue(peer.Code,out var saved) || saved != peer) throw new IOException("Poste non associé.");
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(stop.Token);
@@ -241,15 +269,18 @@ public sealed class PeerNetwork : IDisposable
         using var tls = new SslStream(client.GetStream(),false,(_,c,_,_) => Valid(c,peer.Code),
             (_,_,_,_,_) => certificate);
         await tls.AuthenticateAsClientAsync(ClientOptions(peer),limit.Token);
-        await tls.WriteAsync("LS3-SEND"u8.ToArray(),limit.Token);
+        await tls.WriteAsync("LS4-SEND"u8.ToArray(),limit.Token);
         await parcel.Offer(tls,limit.Token);
         report("En attente d’accord");
         limit.CancelAfter(TimeSpan.FromSeconds(190));
         var reply = new byte[1];
         await tls.ReadExactlyAsync(reply,limit.Token);
-        if (reply[0] != 1) throw new IOException(reply[0] == 0 ? "Envoi refusé" : "Destinataire occupé");
+        if (reply[0] == 0) { noRetry(); throw new IOException("Envoi refusé"); }
+        if (reply[0] != 1) throw new IOException("Destinataire occupé");
         limit.CancelAfter(TimeSpan.FromSeconds(60));
-        await parcel.MoveData(tls,null,m => report(m.ToString()),limit,() => Valid(tls.RemoteCertificate,peer.Code));
+        await parcel.Upload(tls,Traffic,report,limit,() => Valid(tls.RemoteCertificate,peer.Code));
+        noRetry();
+        limit.CancelAfter(TimeSpan.FromMinutes(30));
         await tls.ReadExactlyAsync(reply,limit.Token);
         if (reply[0] != 1) throw new IOException("Réception non confirmée.");
         report("Reçu et vérifié · SHA-256");
