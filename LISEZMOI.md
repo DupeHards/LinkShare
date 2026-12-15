@@ -1,8 +1,40 @@
-# Utiliser LinkShare 0.8
+# Utiliser LinkShare 0.9
 
 [English user guide](LISEZMOI.en.md)
 
 Extraire tous les fichiers ensemble. Lancer LinkShare.exe sous Windows x64 avec le runtime .NET Desktop 10 installé.
+
+## Serveur central facultatif
+
+Sans configuration, LinkShare et le service Windows fonctionnent localement. Le serveur reçoit les diagnostics et gère les autorisations de supervision. Les fichiers transférés et les mots de passe restent hors du serveur.
+
+### Préparer le serveur
+
+1. Installer ASP.NET Core Runtime 10 x64 sur l’hôte. Placer le dossier Server dans un emplacement protégé. Utiliser un compte dédié pouvant lire la clé privée du serveur et écrire dans le dossier de données. Le serveur fonctionne en console tant que le processus reste ouvert.
+2. Prévoir des certificats distincts avec clé privée et usage explicite. Le serveur utilise **Authentification du serveur** dans Ordinateur local → Personnel. Chaque opérateur utilise **Authentification du client** dans Utilisateur actuel → Personnel. Chaque agent utilise **Authentification du client** dans Ordinateur local → Personnel, avec lecture de la clé privée accordée à LocalService.
+3. Depuis la racine du paquet, exécuter `.\Certificates.ps1` pour l’utilisateur et `.\Certificates.ps1 -Machine` pour la machine. Vérifier les empreintes SHA-256 de 64 caractères par un canal indépendant. La confiance repose sur ces empreintes exactes, la période de validité et l’usage. La chaîne de certification, le nom DNS et les listes de révocation de la PKI ne sont pas contrôlés par LinkShare. Révoquer explicitement toute empreinte compromise.
+4. Copier Server/server.example.json vers un fichier server.json privé. Renseigner Listen avec l’IP locale de l’interface du serveur (127.0.0.1 limite les essais à cet ordinateur), Port, ServerPin et BackupKey avec la sortie de `.\Server\LinkShare.Server.exe --key`. Dans Clients, associer chaque nom exact du profil à l’empreinte du certificat de son administrateur initial. Conserver la clé de sauvegarde hors ligne et protéger server.json et son dossier data, qui contient l’état courant en clair.
+5. Lancer `.\Server\LinkShare.Server.exe "C:\LinkShareConfig\server.json"` avec le chemin choisi. Limiter l’accès réseau aux postes autorisés. Redémarrer le processus après modification du fichier. Pour remplacer l’administrateur initial, changer son empreinte dans le fichier. Pour renouveler le certificat serveur, actualiser aussi ServerPin sur tous les postes.
+
+### Connecter les postes
+
+Dans **Serveur central**, sélectionner le bon client via la barre latérale, renseigner l’URL HTTPS (par exemple https://serveur.exemple:47829), l’empreinte du serveur et celle de l’opérateur. **Actualiser** mémorise ces trois valeurs après connexion. **Oublier la connexion** les supprime localement. La supervision présente le dernier rapport reçu par agent et signale les retards au-delà de 35 minutes. Actualiser pour obtenir les nouvelles données.
+
+L’administrateur saisit une empreinte et un libellé, puis choisit **Agent** (dépôt uniquement), **Lecture** (tableau des postes) ou **Administrateur** (droits, journal, sauvegardes). Pour renouveler un certificat client, autoriser le nouveau, vérifier son fonctionnement puis révoquer l’ancien. Les droits restent propres à chaque espace et ne modifient pas les autorisations Windows. L’expiration d’un certificat autorisé apparaît après sa première utilisation.
+
+Pour chaque agent, définir par GPO la valeur chaîne Central sous `HKLM\SOFTWARE\Policies\LinkShare` en vue 64 bits. Remplacer les exemples et utiliser l’empreinte propre à la machine.
+
+```json
+{"Url":"https://serveur.exemple:47829","ServerPin":"SHA256_SERVEUR","ClientPin":"SHA256_AGENT","Client":"Local"}
+```
+
+Le prochain diagnostic applique cette configuration. Une erreur de transmission produit l’événement 802. Supprimer la valeur pour revenir au fonctionnement local. Les rapports manqués ne sont pas retransmis.
+
+### Journaux et récupération
+
+Le serveur conserve les 2 000 dernières opérations par client et en affiche 250. Les copies .lsb sont chiffrées et authentifiées par AES-256-GCM. Un contrôle horaire crée une copie si aucune n’existe pour ce jour UTC et conserve les 60 dernières. **Sauvegarder** crée une copie immédiate. Copier régulièrement les archives hors de la machine.
+
+Sélectionner une copie puis **Restaurer les diagnostics**. Une copie de précaution est créée. La restauration remplace les rapports des agents encore autorisés et fusionne le journal, sans réactiver les anciens droits. En cas de perte du serveur, remettre la configuration et la clé originales, recréer les autorisations vérifiées puis replacer les copies dans le sous-dossier data du client (SHA-256 du nom UTF-8). Les clés privées Windows et les fichiers des utilisateurs ont besoin de sauvegardes distinctes.
 
 ## Service Windows et déploiement par GPO
 
@@ -43,7 +75,7 @@ Les partages, les niveaux d’autorisation, la file d’attente et les confirmat
 
 ## Déployer des lecteurs réseau
 
-1. Utiliser LinkShare 0.8 dans la session Windows habituelle de chaque utilisateur. Un lecteur monté dans une session élevée peut être invisible dans l’Explorateur standard. Pour un déploiement distant, activer Réseau et associer les postes. Pour ce PC seul, le réseau LinkShare peut rester désactivé.
+1. Utiliser LinkShare 0.9 dans la session Windows habituelle de chaque utilisateur. Un lecteur monté dans une session élevée peut être invisible dans l’Explorateur standard. Pour un déploiement distant, activer Réseau et associer les postes. Pour ce PC seul, le réseau LinkShare peut rester désactivé.
 2. Dans **Lecteurs réseau**, saisir un chemin comme `\\serveur\equipe` ou le copier depuis Partages locaux. Chaque destination doit pouvoir joindre le serveur et disposer des droits SMB et NTFS nécessaires. Aucun mot de passe n’est transmis par LinkShare.
 3. Choisir une lettre de D à Z ou laisser le champ vide. L’attribution automatique réutilise le même montage ou cherche une lettre libre de Z à D sur chaque cible. Cocher **Reconnecter à l’ouverture de session** pour mémoriser le lecteur dans le profil Windows.
 4. Sélectionner ce PC ou plusieurs postes associés, puis **Monter**. Vérifier la liste dans la barre de confirmation. Chaque utilisateur distant valide le partage et la lettre avant modification. Les résultats s’affichent par poste. Un conflit laisse le lecteur existant intact. Pour changer la persistance, déconnecter puis remonter.
@@ -64,7 +96,7 @@ La file par poste et les résultats sont conservés dans %LOCALAPPDATA%\LinkShar
 
 ## Piloter les transferts directs
 
-Installer la v0.8 sur chaque poste. Les associations existantes restent dans le profil Local. La copie SMB conserve son fonctionnement propre.
+Installer la v0.9 sur chaque poste. Les associations existantes restent dans le profil Local. La copie SMB conserve son fonctionnement propre.
 
 - **File** — Pendant un envoi, préparer une autre sélection et cliquer sur Ajouter à la file. Le compteur affiche les prochains lots. Les lots partent dans leur ordre d'ajout, avec quatre destinataires simultanés par lot. La file reste en mémoire pendant la session.
 - **Pause** — Suspendre les données sortantes et les lots suivants. Reprendre conserve la session TLS. Les demandes d'accord, la préparation et la vérification finale continuent.
@@ -76,7 +108,7 @@ Installer la v0.8 sur chaque poste. Les associations existantes restent dans le 
 
 ## Envoyer directement des fichiers et des dossiers
 
-1. Utiliser la v0.8 sur chaque PC et associer les postes dans Réseau comme décrit ci-dessous.
+1. Utiliser la v0.9 sur chaque PC et associer les postes dans Réseau comme décrit ci-dessous.
 2. Dans Envoi direct, déposer la sélection dans la zone bleue ou utiliser les boutons Fichiers et Dossier. Tout le contenu des dossiers est inclus, y compris les fichiers cachés.
 3. Cocher un ou plusieurs postes associés et cliquer sur Envoyer. LinkShare calcule les empreintes SHA-256, puis propose la sélection à chaque poste. Les chemins relatifs, tailles et empreintes sont communiqués au poste associé avant acceptation.
 4. Chaque destinataire dispose de 170 secondes pour accepter et choisir un dossier. Refuser ou annuler ne bloque pas les autres postes. Un seul envoi entrant est traité à la fois sur chaque PC.

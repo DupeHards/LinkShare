@@ -25,6 +25,6 @@ La v0.7 sépare les inventaires, associations et historiques par client. Elle pe
 
 Tester Windows 10 et 11 x64 et Windows Server avec interface graphique. Documenter les éditions et versions effectivement validées avant diffusion. Le fonctionnement local doit rester possible sans serveur central.
 
-Desktop porte l'interface et Core les règles communes. Depuis la v0.8, Agent assure le diagnostic hors session. Les administrateurs autorisés utilisent les services et journaux Windows. La GPO installe et met à jour l’agent. Console regroupera les fonctions d'administration. Server permettra une coordination centralisée facultative.
+Desktop porte l'interface et Core les règles communes. Depuis la v0.8, Agent assure le diagnostic hors session. Les administrateurs autorisés utilisent les services et journaux Windows. La GPO installe et met à jour l’agent. Depuis la v0.9, la page Serveur central regroupe les fonctions de supervision. Le serveur facultatif sépare les données par client et conserve les droits en vigueur lors de la restauration des diagnostics.
 
 Suivre les tâches dans les issues, les regrouper par jalon de version et examiner chaque évolution par pull request. Ne pas publier de données clients dans les tests ou les tickets.

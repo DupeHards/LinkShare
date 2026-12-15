@@ -168,6 +168,7 @@ public partial class MainWindow
         StopNetwork();
         identity?.Dispose(); identity=null;
         networkFolder=folder;
+        ResetCenter();
         AgentHost.Clear();
         AgentResult.Text="";
         history=nextHistory;

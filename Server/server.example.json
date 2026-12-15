@@ -1,0 +1,9 @@
+{
+  "Listen": "127.0.0.1",
+  "Port": 47829,
+  "ServerPin": "SERVER_CERTIFICATE_SHA256",
+  "BackupKey": "BASE64_32_BYTES",
+  "Clients": {
+    "Local": "OWNER_CLIENT_CERTIFICATE_SHA256"
+  }
+}

@@ -10,7 +10,8 @@ dotnet publish Server/LinkShare.Server.csproj -c Release -o "$bundle/Server" @fl
 if ($LASTEXITCODE) { throw 'Server' }
 $payload=New-Item -ItemType Directory -Force -Path "$bundle/AgentPayload"
 Get-ChildItem artifacts/Agent -File | Copy-Item -Destination $payload.FullName
-Copy-Item Deploy.ps1,LISEZMOI.md,LISEZMOI.en.md -Destination $bundle
+Copy-Item Deploy.ps1,Certificates.ps1,LISEZMOI.md,LISEZMOI.en.md -Destination $bundle
+Copy-Item Server/server.example.json -Destination "$bundle/Server"
 Get-ChildItem $payload.FullName -File | Sort-Object Name | ForEach-Object {
     (Get-FileHash -LiteralPath $_.FullName).Hash+' '+$_.Name
 } | Set-Content "$bundle/Manifest.txt" -Encoding ASCII

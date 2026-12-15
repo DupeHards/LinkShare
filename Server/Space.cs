@@ -99,12 +99,17 @@ sealed class Space
                             || (!next.Grants.ContainsKey(target) && next.Grants.Count>=1000)) throw new InvalidDataException();
                         next.Grants[target]=new(cmd.Action,cmd.Label.Trim());
                     }
-                    next.Nodes.Remove(target);
+                    if (cmd.Action=="agent" && next.Nodes.TryGetValue(target,out var oldNode))
+                        next.Nodes[target]=oldNode with {Label=cmd.Label.Trim()};
+                    else next.Nodes.Remove(target);
                     break;
                 case "backup" when admin: subject=Backup(); break;
                 case "restore" when admin:
                     var saved=Restore(cmd.Target!);
                     Log("before-restore",Backup());
+                    var combined=saved.Events.Concat(next.Events).Distinct().OrderBy(a=>a.Time).ToArray();
+                    next.Events.Clear();
+                    next.Events.AddRange(combined);
                     next.Nodes.Clear();
                     foreach(var (id,node) in saved.Nodes)
                         if (next.Grants.GetValueOrDefault(id) is {Role:"agent"} current)

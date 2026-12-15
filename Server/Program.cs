@@ -38,7 +38,17 @@ internal static class Program
         return app;
     }
 
-    static async Task Main(string[] args)
+    static async Task<int> Main(string[] args)
+    {
+        try { await Run(args); return 0; }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine("Échec du serveur / Server failure · "+ex.GetBaseException().Message);
+            return 1;
+        }
+    }
+
+    static async Task Run(string[] args)
     {
         if (args is ["--test"] or ["--test-tls"]) { await Checks.Run(args[0]=="--test-tls"); return; }
         if (args is ["--key"]) { Console.WriteLine(Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))); return; }

@@ -12,6 +12,9 @@ static class Checks
         var request=new CertificateRequest("CN=localhost",rsa,HashAlgorithmName.SHA256,RSASignaturePadding.Pkcs1);
         request.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension(
             new OidCollection { new Oid("1.3.6.1.5.5.7.3."+usage) },false));
+        var san=new SubjectAlternativeNameBuilder();
+        san.AddIpAddress(IPAddress.Loopback);
+        request.CertificateExtensions.Add(san.Build());
         using var cert=request.CreateSelfSigned(DateTimeOffset.UtcNow.AddMinutes(-5),DateTimeOffset.UtcNow.AddHours(1));
         return X509CertificateLoader.LoadPkcs12(cert.Export(X509ContentType.Pfx),null);
     }
@@ -28,6 +31,8 @@ static class Checks
             Overview? Go(string id,string action,string target="") =>
                 space.Execute(id,expiry,new("A",action,target,"PC",new("0.9",10,8,"Running")));
             Check(Go(agent,"view")==null && space.Execute(root,DateTimeOffset.UtcNow.AddMinutes(-1),new("A","view"))==null);
+            var other=new Space(dir.FullName,"B",reader,secret);
+            Check(!other.Accepts(root) && other.Execute(root,expiry,new("B","view"))==null);
             Go(root,"agent",agent);
             Go(root,"reader",reader);
             Check(Go(agent,"report")!.Nodes.Length==0 && Go(agent,"view")==null);

@@ -1,10 +1,42 @@
-# LinkShare 0.8 user guide
+# LinkShare 0.9 user guide
 
 [Français](LISEZMOI.md)
 
 Run LinkShare.exe from the extracted folder on Windows x64 with the .NET 10 Desktop Runtime. Keep the DLLs beside the executable. Close older versions and back up %LOCALAPPDATA%\LinkShare before upgrading. Choose **Auto**, **Français** or **English** at the bottom of the sidebar. Auto follows the Windows display language at startup and when selected. French variants use French. All other languages use English. The app saves the choice in %LOCALAPPDATA%\\LinkShare\\language.txt and updates the current screen immediately.
 
 Share administration, permission levels, pending batches and confirmations appear in the main window. Windows file pickers and system messages follow your system settings.
+
+## Optional central server
+
+With no configuration, LinkShare and the Windows service operate locally. The server receives diagnostic reports and manages monitoring permissions. Transferred files and passwords stay off the server.
+
+### Prepare the server
+
+1. Install ASP.NET Core Runtime 10 x64 on the host. Place the Server folder in a protected location. Use a dedicated account with read access to the server private key and write access to the data directory. The console server runs while its process remains open.
+2. Use separate certificates with private keys and explicit enhanced key usage. The server needs **Server Authentication** in Local Computer → Personal. Each operator needs **Client Authentication** in Current User → Personal. Each agent needs **Client Authentication** in Local Computer → Personal with private key read access for LocalService.
+3. Run `.\Certificates.ps1` for the user and `.\Certificates.ps1 -Machine` for the computer from the package root. Verify the 64-character SHA-256 fingerprints through an independent channel. Trust relies on exact fingerprints, validity dates and purpose. LinkShare does not validate the PKI chain, DNS name or revocation lists. Explicitly revoke compromised fingerprints.
+4. Copy Server/server.example.json to a private server.json. Set Listen to a local interface IP (127.0.0.1 for loopback only), Port, ServerPin and BackupKey using the output of `.\Server\LinkShare.Server.exe --key`. Under Clients, map each exact profile name to its initial administrator certificate fingerprint. Keep an offline copy of the key and restrict access to server.json and its adjacent data directory containing live plaintext state.
+5. Run `.\Server\LinkShare.Server.exe "C:\LinkShareConfig\server.json"` with your chosen path. Limit network access to authorized computers. Restart after config changes. Replace the owner's fingerprint in the file to rotate the initial administrator. When renewing the server certificate, update ServerPin on all clients as well.
+
+### Connect computers
+
+Under **Central server**, select the correct client in the sidebar and enter the HTTPS address (for example https://server.example:47829), server fingerprint and operator fingerprint. **Refresh** saves these settings on success. **Forget connection** removes local settings. The dashboard shows the latest report per reporting agent and flags delays over 35 minutes. Refresh to see new reports.
+
+Enter a fingerprint and label, then select **Agent** (submit only), **Reader** (dashboard) or **Administrator** (access, audit and backups). For client certificate rotation, authorize and test the new certificate before revoking the old one. Grants apply to one space and do not change Windows permissions. Expiry is recorded after first use.
+
+For each agent, use Group Policy to set the Central string value under `HKLM\SOFTWARE\Policies\LinkShare` in the 64-bit registry view. Replace the placeholders using that computer’s own certificate fingerprint.
+
+```json
+{"Url":"https://server.example:47829","ServerPin":"SERVER_SHA256","ClientPin":"AGENT_SHA256","Client":"Local"}
+```
+
+The next diagnostic uses this configuration. Transmission failures generate event 802. Remove the value to resume local-only operation. Missed reports are not replayed.
+
+### Audit and recovery
+
+The server keeps 2,000 operations per client and displays the latest 250. AES-256-GCM protects .lsb archives. An hourly check creates a snapshot if none exists for the UTC day and keeps the most recent 60. **Back up** creates one immediately. Copy archives off the host regularly.
+
+Select a snapshot and choose **Restore diagnostics**. A safety snapshot is created first. Restoration replaces reports for still-authorized agents and merges audit entries while preserving current permissions. After server loss, recover the original configuration and key, recreate verified grants and place the archives in the client’s data subfolder (SHA-256 of its UTF-8 name). Windows private keys and user files require separate backups.
 
 ## Windows service and Group Policy deployment
 
@@ -39,7 +71,7 @@ Profiles separate data within LinkShare. Anyone using the same Windows account c
 
 ## Deploy network drives
 
-1. Run LinkShare 0.8 in each user's normal Windows session. Drives mapped in an elevated session may be invisible in regular Explorer. For remote deployment, enable networking and pair the computers. Local mapping works with LinkShare networking disabled.
+1. Run LinkShare 0.9 in each user's normal Windows session. Drives mapped in an elevated session may be invisible in regular Explorer. For remote deployment, enable networking and pair the computers. Local mapping works with LinkShare networking disabled.
 2. Open **Network drives** and enter a path such as `\\server\team`, or copy one from Local shares. Each target must be able to reach the SMB server with its own share and NTFS permissions. LinkShare does not send passwords.
 3. Pick D through Z or leave the letter blank. Automatic assignment reuses the same mapping or searches from Z down to D on each target. Select **Reconnect at sign-in** to save the mapping in the Windows profile.
 4. Select this computer or multiple paired computers, click **Map drive** and check the inline confirmation. Each remote user approves the share and letter before any change. Check each result. Conflicts preserve existing drives. Disconnect and remap to change persistence.
@@ -70,7 +102,7 @@ The per-computer queue and results are stored in %LOCALAPPDATA%\LinkShare\drives
 
 ## Send files and folders directly
 
-1. Use version 0.8 on both computers and pair them as described below.
+1. Use version 0.9 on both computers and pair them as described below.
 2. In **Direct transfer**, drop items onto the blue area or use **Files** and **Folder**. Folders include hidden files.
 3. Select paired recipients and click **Send**. LinkShare calculates SHA-256 hashes and sends relative paths, sizes and hashes before approval.
 4. Each recipient has 170 seconds to accept and choose a destination. Refusing does not affect other recipients. Each computer handles one incoming batch at a time.

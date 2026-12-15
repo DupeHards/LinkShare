@@ -55,7 +55,7 @@
    <DockPanel>
     <StackPanel DockPanel.Dock="Top">
      <TextBlock FontSize="26" FontWeight="SemiBold" Margin="8,0,0,4"><Run Foreground="#64E5CB">◈ </Run>LinkShare</TextBlock>
-     <TextBlock Text="ADMINISTRATION   /   0.8" FontSize="11" Foreground="#91A7CA" Margin="10,0,0,12"/>
+     <TextBlock Text="ADMINISTRATION   /   0.9" FontSize="11" Foreground="#91A7CA" Margin="10,0,0,12"/>
      <Button Content="Client" x:Name="ActiveClient" Click="ManageClients" HorizontalAlignment="Stretch" Margin="0,0,0,8"/>
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom">
@@ -86,7 +86,7 @@
     <ListBox x:Name="Nav" SelectionChanged="Navigate" Background="Transparent" BorderThickness="0" Foreground="White">
      <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem">
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
-       <Border x:Name="Tile" Background="Transparent" Padding="12,7" CornerRadius="8" Margin="0,2"><ContentPresenter/></Border>
+       <Border x:Name="Tile" Background="Transparent" Padding="12,5" CornerRadius="8" Margin="0,2"><ContentPresenter/></Border>
        <ControlTemplate.Triggers>
         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tile" Property="Background" Value="#23314D"/></Trigger>
         <Trigger Property="IsSelected" Value="True"><Setter TargetName="Tile" Property="Background" Value="#3159BF"/></Trigger>
@@ -103,6 +103,55 @@
    </StackPanel>
    <TextBlock DockPanel.Dock="Bottom" x:Name="Incoming" Foreground="#64E5CB" TextWrapping="Wrap" Margin="0,8,0,0"/>
    <Grid>
+    <ScrollViewer x:Name="Center" VerticalScrollBarVisibility="Auto">
+     <StackPanel x:Name="CenterControls">
+      <TextBlock Text="{DynamicResource CInfo}" TextWrapping="Wrap" Foreground="#B6C7E4"/>
+      <UniformGrid Columns="3" Margin="0,10,0,6">
+       <StackPanel><TextBlock Text="{DynamicResource CUrl}"/><TextBox x:Name="CenterUrl" TextChanged="ClearOverview"/></StackPanel>
+       <StackPanel><TextBlock Text="{DynamicResource CServer}"/><TextBox x:Name="ServerPin" TextChanged="ClearOverview"/></StackPanel>
+       <StackPanel><TextBlock Text="{DynamicResource CMine}"/><TextBox x:Name="OwnPin" TextChanged="ClearOverview"/></StackPanel>
+      </UniformGrid>
+      <WrapPanel>
+       <Button x:Name="ConnectCenter" Content="{DynamicResource CRefresh}" Background="#3159BF" Click="CenterAction" Tag="view"/>
+       <Button Content="{DynamicResource CForget}" Click="ForgetCenter"/>
+      </WrapPanel>
+      <TextBlock x:Name="CenterStatus" TextWrapping="Wrap" Margin="0,8" Foreground="#64E5CB"/>
+      <ListView x:Name="Fleet" Height="185" Margin="0,0,0,4">
+       <ListView.View><GridView>
+        <GridViewColumn Header="Agent" Width="140" DisplayMemberBinding="{Binding Label}"/>
+        <GridViewColumn Header="{DynamicResource CHealth}" Width="110" DisplayMemberBinding="{Binding Status}"/>
+        <GridViewColumn Header="{DynamicResource CSeen}" Width="150" DisplayMemberBinding="{Binding Seen}"/>
+        <GridViewColumn Header="SMB" Width="100" DisplayMemberBinding="{Binding Smb}"/>
+        <GridViewColumn Header="{DynamicResource CFree}" Width="95" DisplayMemberBinding="{Binding Disk}"/>
+        <GridViewColumn Header="Version" Width="80" DisplayMemberBinding="{Binding Version}"/>
+        <GridViewColumn Header="{DynamicResource CExpiry}" Width="120" DisplayMemberBinding="{Binding Expiry}"/>
+        <GridViewColumn Header="Windows · min" Width="110" DisplayMemberBinding="{Binding Minutes}"/>
+       </GridView></ListView.View>
+      </ListView>
+      <StackPanel x:Name="CenterAdmin" Visibility="Collapsed">
+       <TextBlock Text="{DynamicResource CCerts}" Margin="0,14,0,4"/>
+       <ListBox x:Name="Grants" Height="100" Background="#1A2438" Foreground="White" SelectionChanged="PickGrant"/>
+       <DockPanel Margin="0,5">
+        <TextBox x:Name="GrantLabel" DockPanel.Dock="Right" Width="200" MaxLength="80"/>
+        <TextBox x:Name="GrantPin"/>
+       </DockPanel>
+       <WrapPanel>
+        <Button Content="Agent" Tag="agent" Click="CenterAction"/>
+        <Button Content="{DynamicResource CReader}" Tag="reader" Click="CenterAction"/>
+        <Button Content="{DynamicResource CAdmin}" Tag="admin" Click="CenterAction"/>
+        <Button Content="{DynamicResource CRevoke}" Tag="revoke" Click="CenterAction"/>
+       </WrapPanel>
+       <TextBlock Text="{DynamicResource CBackup}" Margin="0,14,0,4"/>
+       <ListBox x:Name="Snapshots" Height="90" Background="#1A2438" Foreground="White"/>
+       <WrapPanel Margin="0,6">
+        <Button Content="{DynamicResource CSave}" Tag="backup" Click="CenterAction"/>
+        <Button Content="{DynamicResource CRestore}" Tag="restore" Click="CenterAction"/>
+       </WrapPanel>
+       <TextBlock Text="{DynamicResource CLog}" Margin="0,12,0,4"/>
+       <ListBox x:Name="AuditList" Height="140" Background="#1A2438" Foreground="White"/>
+      </StackPanel>
+     </StackPanel>
+    </ScrollViewer>
     <ScrollViewer x:Name="ServiceView" VerticalScrollBarVisibility="Auto">
      <StackPanel>
       <Border Background="#1A2438" Padding="16" CornerRadius="12">

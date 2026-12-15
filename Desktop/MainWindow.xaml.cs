@@ -11,7 +11,7 @@ public partial class MainWindow : Window
     readonly Clients clients;
     readonly string rootFolder;
     readonly ObservableCollection<string> queue = [];
-    string[] pages => [Ui.Pick("Équipements", "Equipment"), Ui.Pick("Clients et sites", "Clients and sites"), Ui.Pick("Partages locaux", "Local shares"), Ui.Pick("Copie SMB", "SMB copy"), Ui.Pick("Réseau", "Network"), Ui.Pick("Envoi direct", "Direct transfer"), Ui.Pick("Historique", "History"), Ui.Pick("Lecteurs réseau","Network drives"), Ui.Pick("Service Windows","Windows service")];
+    string[] pages => [Ui.Pick("Équipements", "Equipment"), Ui.Pick("Clients et sites", "Clients and sites"), Ui.Pick("Partages locaux", "Local shares"), Ui.Pick("Copie SMB", "SMB copy"), Ui.Pick("Réseau", "Network"), Ui.Pick("Envoi direct", "Direct transfer"), Ui.Pick("Historique", "History"), Ui.Pick("Lecteurs réseau","Network drives"), Ui.Pick("Service Windows","Windows service"), Ui.Pick("Serveur central","Central server")];
     record Group(string Site, int Count);
     bool busy;
 
@@ -53,13 +53,26 @@ public partial class MainWindow : Window
                     (string)window.Nav.Items[2] != Ui.Pick("Partages locaux","Local shares"))
                     throw new Exception("Language switch failed");
                 foreach (var size in new[] { new Size(1040,680), new Size(1165,782) })
-                foreach (int i in new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8 })
+                foreach (int i in new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 })
                 {
                     window.Nav.SelectedIndex = i;
                     var content = (FrameworkElement)window.Content;
                     content.Measure(size);
                     content.Arrange(new Rect(size));
                     content.UpdateLayout();
+                    if (i == 9 && (window.Center.Visibility != Visibility.Visible || (string)window.ConnectCenter.Content != Ui.Pick("Actualiser","Refresh")))
+                        throw new Exception("Central page localization failed");
+                    if (i==9)
+                    {
+                        var now=DateTimeOffset.UtcNow;
+                        Node node=new("PC",now,now.AddDays(1),new("0.9",10,8,"Running"));
+                        window.RenderCenter(new("admin",[node],new(),[],[]));
+                        content.UpdateLayout();
+                        if (window.CenterAdmin.Visibility!=Visibility.Visible ||
+                            window.Fleet.Items.Count!=1) throw new Exception("Admin dashboard");
+                        window.RenderCenter(new("reader",[node]));
+                        if (window.CenterAdmin.Visibility!=Visibility.Collapsed) throw new Exception("Reader dashboard");
+                    }
                     if (i == 8 && (window.ServiceView.Visibility != Visibility.Visible || (string)window.AgentStart.Content != Ui.Pick("Démarrer","Start")))
                         throw new Exception("Service page localization failed");
                     if (i == 7)
@@ -117,10 +130,11 @@ public partial class MainWindow : Window
     {
         int i = Nav.SelectedIndex;
         if (i < 0) return;
-        FrameworkElement[] views = [Machines, Sites, Shares, Files, NetworkView, Direct, Journal, Drives, ServiceView];
+        FrameworkElement[] views = [Machines, Sites, Shares, Files, NetworkView, Direct, Journal, Drives, ServiceView, Center];
         foreach (var view in views) view.Visibility = view == views[i] ? Visibility.Visible : Visibility.Collapsed;
         TitleLabel.Text = pages[i];
         ContextLabel.Text = i switch {
+            9 => "HTTPS   /   "+clients.Active.Name,
             8 => "LINKSHARE AGENT   /   "+clients.Active.Name,
             7 => Ui.Pick("DÉPLOIEMENT SMB   /   SESSION WINDOWS","SMB DEPLOYMENT   /   WINDOWS SESSION"),
             0 or 1 => Ui.Pick("CLIENT ACTIF   /   ", "ACTIVE CLIENT   /   ")+clients.Active.Name,
@@ -132,6 +146,7 @@ public partial class MainWindow : Window
         if (i == 2 && !testing) Shares.Open();
         if (i == 5 && !sending) RefreshRecipients();
         if (i == 6) ShowHistory();
+        if (i == 9) LoadCenter();
         if (i == 7) RefreshDrives(sender,e);
         if (i < 2) Reload();
     }
