@@ -1,19 +1,21 @@
-# LinkShare 0.1 — prototype portable
-Cible prévue : Windows 10, 11 et Windows Server avec expérience utilisateur et .NET Framework 4.8. Non signé. Compilation vérifiée uniquement. À essayer en environnement de test, sans élévation.
+# Utiliser LinkShare 0.1.1
 
-1. Lancez LinkShare.exe. Dans Postes, indiquez un client, un site et un nom DNS ou une IP. Enregistrez. Changez les champs pour ajouter un autre poste.
-2. Clients et sites permet de changer de liste. Les données sont locales au profil Windows dans %LOCALAPPDATA%\LinkShare\inventaire.xml, en clair. Utilisez une seule instance à la fois. Les clients sont des filtres, sans isolation de sécurité.
-3. Partages locaux lit les dossiers partagés via WMI sur le PC courant, indépendamment du client sélectionné.
-4. Transferts accepte les fichiers individuels, par sélection ou glisser-déposer. Saisissez un dossier existant comme \\serveur\partage. Vérifiez le chemin avant de copier. Les droits de la session Windows s’appliquent. Aucun partage n’est créé. La copie utilise un fichier temporaire puis un renommage sans écrasement. Une interruption peut laisser un fichier .partial.
+Fermer la v0.1 avant le premier démarrage. Conserver une copie du dossier %LOCALAPPDATA%\LinkShare avant de changer de version.
 
-Pas de service, de découverte réseau, de réception directe, de gestion distante ou de synchronisation entre postes dans cette version.
+## Inventaire
 
-## Vérification
-Depuis le dossier extrait, sous PowerShell, utilisez un dossier de test neuf.
-    New-Item -ItemType Directory TestLinkShare
-    .\LinkShare.exe --test TestLinkShare | Out-Null
-    $LASTEXITCODE
-0 indique le succès du test local de chargement, filtrage, construction de l’interface et copie sans écrasement. Vérifiez ensuite manuellement les partages dans un labo avec deux postes et un fichier sans données sensibles.
+Au premier démarrage, LinkShare importe inventaire.xml dans inventaire.db dans le même dossier. Le XML reste intact. En cas d'erreur, corriger le fichier puis relancer. Après une migration réussie, les modifications sont enregistrées uniquement dans SQLite. Revenir à la v0.1 ne récupère donc pas les modifications ultérieures.
 
-## Compilation
-Depuis le dossier extrait sur Windows x64, lancez .\build.ps1 avec PowerShell. Le script utilise le compilateur .NET Framework et remplace LinkShare.exe dans ce dossier.
+Dans Postes, remplir le client, le site et le nom DNS ou l'adresse IP. Pour changer de site, ouvrir Clients et sites et double-cliquer sur la ligne souhaitée. Tous les postes retire le filtre. Retirer une ligne modifie uniquement l'inventaire local.
+
+Les données sont locales et en clair. Les filtres clients ne constituent pas une séparation des droits.
+
+## Partages et copies
+
+Partages locaux affiche les partages de dossiers du PC courant hors partages spéciaux. Selon les droits Windows, la liste détaillée peut être inaccessible.
+
+Dans Transferts, déposer des fichiers individuels, puis choisir un dossier existant comme `\\serveur\partage`. Vérifier le chemin et cliquer sur Copier sans écraser. Les droits de la session Windows s'appliquent. Une interruption brutale peut laisser un fichier .partial.
+
+## Validation sur deux postes
+
+Sur un partage de test accessible en écriture, copier un fichier sans données sensibles. Comparer les empreintes avec Get-FileHash sur les deux postes. Relancer la copie et vérifier que le fichier existant est conservé. Vérifier également l'affichage à différentes échelles DPI et la lecture des partages en compte standard.

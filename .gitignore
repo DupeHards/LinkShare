@@ -19,3 +19,6 @@ inventaire.xml*
 .vs/
 *.user
 *.suo
+*.db
+*.db-*
+artifacts/

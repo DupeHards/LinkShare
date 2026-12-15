@@ -1,34 +1,24 @@
-# LinkShare
+# LinkShare 0.1.1
 
-Prototype Windows en C# / WPF pour la gestion de postes par client et site,
-l'inventaire des partages locaux et la copie de fichiers vers un dossier ou
-un partage SMB accessible.
+LinkShare regroupe un inventaire de postes par client et site, une liste des partages Windows locaux et une file de copie vers un dossier local ou SMB existant.
 
-## Etat du projet
+[Feuille de route](ROADMAP.md) · [Guide utilisateur](LISEZMOI.md)
 
-Version 0.1 : compilation verifiee dans l'environnement d'origine ; execution
-et compatibilite Windows a valider. Le transfert direct entre instances,
-la creation de partages et l'administration distante restent a developper.
+## Compiler et vérifier
 
-## Compilation
-
-Sur Windows x64 avec .NET Framework 4.8, ouvrir PowerShell dans ce dossier :
+Sur Windows x64, installer le SDK .NET 10 puis lancer dans PowerShell à la racine du dépôt :
 
 ```powershell
 .\build.ps1
+.\artifacts\LinkShare\LinkShare.exe
 ```
 
-Le script produit `LinkShare.exe`. Voir [LISEZMOI.md](LISEZMOI.md) pour
-l'utilisation et les verifications du prototype.
+Le script restaure les paquets NuGet, compile la solution en Release, exécute les tests et publie le dossier complet. Conserver les DLL à côté de l'exécutable. Sur un autre poste, installer le runtime .NET Desktop 10 x64. SQLite utilise la bibliothèque winsqlite3 de Windows.
 
-## Organisation du travail
+| Projet | Responsabilité |
+| --- | --- |
+| Desktop | Fenêtre WPF, navigation, inventaire des partages locaux |
+| Core | Accès SQLite, import XML transactionnel et copie de fichiers |
+| Tests | Tests exécutables sur des fichiers temporaires, sans réseau |
 
-- `main` : base de reference.
-- Une branche par fonctionnalite ou correction, puis une pull request.
-- Des commits courts decrivant chaque changement.
-- Les executables distribues via les releases GitHub.
-- Le code et la documentation sont versionnes ; les fichiers compiles et
-  les donnees locales sont ignores.
-
-Sur chaque PC, cloner le meme depot. Recuperer les changements avant de
-travailler et publier ses commits avant de changer de poste.
+Le workflow Windows compile et teste les branches et les demandes de fusion vers main. Il fournit une archive de test. Utiliser une branche feature/* ou fix/* par évolution et une pull request vers main. Réserver les releases aux versions validées sur les postes cibles.
