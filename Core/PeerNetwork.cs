@@ -76,13 +76,13 @@ public sealed class PeerNetwork : IDisposable
         address = address.Trim();
         code = Normalize(code);
         if (address.Length > 253 || Uri.CheckHostName(address) == UriHostNameType.Unknown)
-            throw new ArgumentException("Indiquez une adresse IP ou un nom DNS valide.");
+            throw new ArgumentException(Ui.Pick("Indiquez une adresse IP ou un nom DNS valide.", "Enter a valid IP address or DNS name."));
         if (code.Length != 32 || !code.All(Uri.IsHexDigit) || code == Code)
-            throw new ArgumentException("Saisissez les 32 caractères du code de l’autre poste.");
+            throw new ArgumentException(Ui.Pick("Saisissez les 32 caractères du code de l’autre poste.", "Enter the 32 characters shown on the other computer."));
         lock (gate)
         {
             if (peers.Values.Any(p => p.Code != code && string.Equals(p.Address,address,StringComparison.OrdinalIgnoreCase)))
-                throw new InvalidOperationException("Adresse déjà associée. Révoquez d’abord l’ancienne identité.");
+                throw new InvalidOperationException(Ui.Pick("Adresse déjà associée. Révoquez d’abord l’ancienne identité.", "Address already paired. Revoke the previous identity first."));
             Save(peers.Values.Where(p => p.Code != code).Append(new Peer(address,code)).ToArray());
             peers[code] = new(address,code);
         }
@@ -219,23 +219,23 @@ public sealed class PeerNetwork : IDisposable
             limit.CancelAfter(TimeSpan.FromMinutes(3));
             var folder = await RequestFolder(peer,parcel).WaitAsync(token);
             if (!Valid(tls.RemoteCertificate,null)) return;
-            if (folder == null) { Received?.Invoke(peer,parcel,"Refusé"); await tls.WriteAsync(new byte[]{0},token); return; }
+            if (folder == null) { Received?.Invoke(peer,parcel,Ui.Pick("Refusé", "Declined")); await tls.WriteAsync(new byte[]{0},token); return; }
             accepted = true;
-            Receiving?.Invoke("Réception de " + peer.Address,true);
+            Receiving?.Invoke(Ui.Pick("Réception de ", "Receiving from ") + peer.Address,true);
             limit.CancelAfter(TimeSpan.FromSeconds(60));
             await tls.WriteAsync(new byte[]{1},token);
             var cache = Path.Combine(Path.GetDirectoryName(file)!,"reprises",peer.Code+"-"+parcel.Key+".part");
             var path = await parcel.Download(tls,cache,folder,m => Receiving?.Invoke(peer.Address+" · "+m,true),
                 limit,() => Valid(tls.RemoteCertificate,null));
-            Receiving?.Invoke("Réception vérifiée · "+path,false);
+            Receiving?.Invoke(Ui.Pick("Réception vérifiée · ", "Verified delivery · ")+path,false);
             accepted = false;
-            Received?.Invoke(peer,parcel,"Vérifié · "+path);
+            Received?.Invoke(peer,parcel,Ui.Pick("Vérifié · ", "Verified · ")+path);
             await tls.WriteAsync(new byte[]{1},token);
         }
         catch (Exception ex)
         {
-            if (accepted) Receiving?.Invoke("Réception interrompue · "+ex.Message,false);
-            if (accepted && source != null && offered != null) Received?.Invoke(source,offered,"Interrompu · "+ex.Message);
+            if (accepted) Receiving?.Invoke(Ui.Pick("Réception interrompue · ", "Download interrupted · ")+ex.Message,false);
+            if (accepted && source != null && offered != null) Received?.Invoke(source,offered,Ui.Pick("Interrompu · ", "Interrupted · ")+ex.Message);
         }
         finally { incoming.Release(); }
     }
@@ -253,7 +253,7 @@ public sealed class PeerNetwork : IDisposable
             catch (Exception ex) when (retry && attempt < 2 && !stop.IsCancellationRequested &&
                 ex is IOException or SocketException or OperationCanceledException)
             {
-                report($"Connexion interrompue · nouvelle tentative {attempt+1}/2");
+                report(Ui.Pick($"Connexion interrompue · nouvelle tentative {attempt+1}/2", $"Disconnected · retry {attempt+1}/2"));
                 await Task.Delay(TimeSpan.FromSeconds(5*(attempt+1)),stop.Token);
             }
         }
@@ -261,7 +261,7 @@ public sealed class PeerNetwork : IDisposable
 
     async Task SendOnce(Peer peer, Parcel parcel, Action<string> report, int port, Action noRetry)
     {
-        if (!peers.TryGetValue(peer.Code,out var saved) || saved != peer) throw new IOException("Poste non associé.");
+        if (!peers.TryGetValue(peer.Code,out var saved) || saved != peer) throw new IOException(Ui.Pick("Poste non associé.", "Computer not paired."));
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(stop.Token);
         limit.CancelAfter(TimeSpan.FromSeconds(15));
         using var client = new TcpClient();
@@ -271,19 +271,19 @@ public sealed class PeerNetwork : IDisposable
         await tls.AuthenticateAsClientAsync(ClientOptions(peer),limit.Token);
         await tls.WriteAsync("LS4-SEND"u8.ToArray(),limit.Token);
         await parcel.Offer(tls,limit.Token);
-        report("En attente d’accord");
+        report(Ui.Pick("En attente d’accord", "Waiting for approval"));
         limit.CancelAfter(TimeSpan.FromSeconds(190));
         var reply = new byte[1];
         await tls.ReadExactlyAsync(reply,limit.Token);
-        if (reply[0] == 0) { noRetry(); throw new IOException("Envoi refusé"); }
-        if (reply[0] != 1) throw new IOException("Destinataire occupé");
+        if (reply[0] == 0) { noRetry(); throw new IOException(Ui.Pick("Envoi refusé", "Transfer declined")); }
+        if (reply[0] != 1) throw new IOException(Ui.Pick("Destinataire occupé", "Recipient busy"));
         limit.CancelAfter(TimeSpan.FromSeconds(60));
         await parcel.Upload(tls,Traffic,report,limit,() => Valid(tls.RemoteCertificate,peer.Code));
         noRetry();
         limit.CancelAfter(TimeSpan.FromMinutes(30));
         await tls.ReadExactlyAsync(reply,limit.Token);
-        if (reply[0] != 1) throw new IOException("Réception non confirmée.");
-        report("Reçu et vérifié · SHA-256");
+        if (reply[0] != 1) throw new IOException(Ui.Pick("Réception non confirmée.", "Delivery not confirmed."));
+        report(Ui.Pick("Reçu et vérifié · SHA-256", "Received and verified · SHA-256"));
     }
 
     SslClientAuthenticationOptions ClientOptions(Peer peer) => new() {

@@ -7,6 +7,9 @@ static void Check(bool success, string name)
 }
 
 try {
+Check(!Ui.UseEnglish("auto","fr-CA") && !Ui.UseEnglish("auto","fr-FR") &&
+    Ui.UseEnglish("auto","en-GB") && Ui.UseEnglish("auto","de-DE") &&
+    Ui.UseEnglish("en","fr-FR") && !Ui.UseEnglish("fr","en-US"), "Langue Windows et choix manuel");
 if (args.Contains("--smb-lab")) { ShareTests.Run(true); return; }
 ShareTests.Run(false);
 var dir = Directory.CreateTempSubdirectory();

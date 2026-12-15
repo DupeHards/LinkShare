@@ -53,26 +53,26 @@ public static class ShareAdmin
         if (string.IsNullOrWhiteSpace(name) || name.Length > 80 || name != name.Trim() ||
             name is "." or ".." || name.EndsWith('$') || name.EndsWith('.') ||
             name.IndexOfAny("\"/\\[]:|<>+=;,?*".ToCharArray()) >= 0 || name.Any(char.IsControl))
-            throw new ArgumentException("Nom de partage invalide ou réservé.");
+            throw new ArgumentException(Ui.Pick("Nom de partage invalide ou réservé.", "Invalid or reserved share name."));
     }
 
     public static string LocalFolder(string path)
     {
         if (!Path.IsPathFullyQualified(path) || path.Length < 4 || path[1] != ':' || !Directory.Exists(path))
-            throw new ArgumentException("Sélectionnez un dossier local existant, hors racine.");
+            throw new ArgumentException(Ui.Pick("Sélectionnez un dossier local existant, hors racine.", "Select an existing local folder below the drive root."));
         var dir = new DirectoryInfo(path);
         if (dir.Parent == null || new DriveInfo(dir.Root.FullName).DriveType != DriveType.Fixed)
-            throw new ArgumentException("Un dossier de disque local fixe est requis.");
+            throw new ArgumentException(Ui.Pick("Un dossier de disque local fixe est requis.", "A folder on a fixed local drive is required."));
         for (var p = dir; p != null; p = p.Parent)
             if (p.Attributes.HasFlag(FileAttributes.ReparsePoint))
-                throw new IOException("Les liens et jonctions ne sont pas pris en charge.");
+                throw new IOException(Ui.Pick("Les liens et jonctions ne sont pas pris en charge.", "Links and junctions are not supported."));
         return Path.TrimEndingDirectorySeparator(dir.FullName);
     }
 
     public static SecurityIdentifier Resolve(string account)
     {
         var name = account.Trim();
-        if (name.Length == 0) throw new ArgumentException(@"Indiquez DOMAINE\compte ou POSTE\compte.");
+        if (name.Length == 0) throw new ArgumentException(Ui.Pick(@"Indiquez DOMAINE\compte ou POSTE\compte.", @"Enter DOMAIN\account or COMPUTER\account."));
         return (SecurityIdentifier)new NTAccount(name).Translate(typeof(SecurityIdentifier));
     }
 
@@ -89,7 +89,7 @@ public static class ShareAdmin
         {
             var info = Marshal.PtrToStructure<Info>(ptr);
             if (info.Type != 0 || info.Descriptor == IntPtr.Zero)
-                throw new InvalidOperationException("Partage spécial ou descripteur non disponible.");
+                throw new InvalidOperationException(Ui.Pick("Partage spécial ou descripteur non disponible.", "Special share or security descriptor unavailable."));
             var bytes = new byte[GetSecurityDescriptorLength(info.Descriptor)];
             Marshal.Copy(info.Descriptor,bytes,0,bytes.Length);
             var sd = new RawSecurityDescriptor(bytes,0);
@@ -111,18 +111,18 @@ public static class ShareAdmin
     public static string ChangeAcl(string sddl,SecurityIdentifier sid,Permission level,bool folder,bool propagate)
     {
         var raw = new RawSecurityDescriptor(sddl);
-        if (raw.DiscretionaryAcl == null) throw new InvalidOperationException("DACL absente. Modification non prise en charge.");
+        if (raw.DiscretionaryAcl == null) throw new InvalidOperationException(Ui.Pick("DACL absente. Modification non prise en charge.", "Missing DACL. Editing is not supported."));
         var sd = new CommonSecurityDescriptor(folder,false,raw);
-        var acl = sd.DiscretionaryAcl ?? throw new InvalidOperationException("DACL absente.");
-        if (!acl.IsCanonical) throw new InvalidOperationException("Ordre des règles non standard.");
+        var acl = sd.DiscretionaryAcl ?? throw new InvalidOperationException(Ui.Pick("DACL absente.", "Missing DACL."));
+        if (!acl.IsCanonical) throw new InvalidOperationException(Ui.Pick("Ordre des règles non standard.", "Nonstandard rule order."));
         foreach (GenericAce ace in acl)
             if (ace is QualifiedAce q && q.SecurityIdentifier == sid && !q.IsInherited &&
                 q.AceQualifier == AceQualifier.AccessAllowed && q.AceType != AceType.AccessAllowed)
-                throw new InvalidOperationException("Règle avancée à gérer dans Windows.");
+                throw new InvalidOperationException(Ui.Pick("Règle avancée à gérer dans Windows.", "Manage this advanced rule in Windows."));
         var existing = acl.Cast<GenericAce>().OfType<CommonAce>().Where(a =>
             a.SecurityIdentifier == sid && a.AceType == AceType.AccessAllowed && !a.IsInherited).ToList();
         if (existing.Count == 0 && level == Permission.Remove)
-            throw new InvalidOperationException("Aucune autorisation explicite à retirer.");
+            throw new InvalidOperationException(Ui.Pick("Aucune autorisation explicite à retirer.", "No explicit allow entries to remove."));
         foreach (var a in existing)
             acl.RemoveAccessSpecific(AccessControlType.Allow,sid,a.AccessMask,a.InheritanceFlags,a.PropagationFlags);
         if (level != Permission.Remove)
@@ -158,7 +158,7 @@ public static class ShareAdmin
         ValidateName(before.Name);
         var current = Read(before.Name);
         if (before != (current with { Captured=before.Captured }))
-            throw new IOException("Configuration modifiée depuis la lecture. Actualisez le partage.");
+            throw new IOException(Ui.Pick("Configuration modifiée depuis la lecture. Actualisez le partage.", "Configuration changed since loading. Refresh the share."));
     }
 
     public static void Describe(ShareSnapshot before,string text)

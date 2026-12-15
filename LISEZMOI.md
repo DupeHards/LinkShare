@@ -1,12 +1,18 @@
-# Utiliser LinkShare 0.5
+# Utiliser LinkShare 0.5.1
 
 [English user guide](LISEZMOI.en.md)
 
 Extraire tous les fichiers ensemble. Lancer LinkShare.exe sous Windows x64 avec le runtime .NET Desktop 10 installé.
 
+## Choisir la langue
+
+En bas de la barre latérale, sélectionner **Auto**, **Français** ou **English**. Le mode Auto lit la langue d'affichage de Windows au démarrage et lorsqu'on le sélectionne. Toutes les variantes du français utilisent le français. Les autres langues utilisent l'anglais. Le changement est immédiat et le choix est conservé dans %LOCALAPPDATA%\\LinkShare\\language.txt.
+
+Les partages, les niveaux d’autorisation, la file d’attente et les confirmations restent dans la fenêtre principale. Les sélecteurs de fichiers et les messages système suivent les réglages Windows.
+
 ## Administrer les partages SMB du poste local
 
-1. Dans **Partages locaux**, choisir **Gérer les partages**. Si les droits sont insuffisants, **Ouvrir en administrateur** relance uniquement la gestion SMB avec l'invite Windows. Les opérations portent sur le PC courant, indépendamment du filtre client. Actualiser la fenêtre initiale au retour.
+1. Sélectionner **Partages locaux**. La gestion concerne ce PC, quel que soit le filtre client. Si les droits sont insuffisants, fermer l’application et lancer LinkShare.exe en administrateur pour cette opération, puis revenir à une session standard.
 2. **Importer les partages locaux** enregistre les configurations lisibles dans le catalogue local et conserve un instantané daté. Un échec de lecture interrompt l'import. La liste montre toujours les partages Windows actuels. Les partages spéciaux sont exclus.
 3. **+ Nouveau** demande un nom, un dossier existant sur un disque local fixe et un utilisateur ou groupe Windows. Utiliser POSTE\\nom ou DOMAINE\\nom puis **Résoudre**. Vérifier le SID affiché. Pour Active Directory, le domaine doit être joignable. Choisir Lecture, Modification ou Contrôle total. **Créer le partage** accorde cette autorisation SMB au seul compte choisi, sans modifier NTFS.
 4. Sélectionner un partage pour modifier sa description ou ses droits. **Appliquer SMB** et **Appliquer NTFS** remplacent les autorisations explicites accordées au compte choisi sur la couche correspondante. Le retrait laisse les refus, les droits hérités et ceux des groupes. L'option de transmission NTFS concerne les descendants héritant des règles. Remplacer une ancienne règle transmissible peut également retirer des droits sur les descendants.
@@ -17,7 +23,7 @@ Extraire tous les fichiers ensemble. Lancer LinkShare.exe sous Windows x64 avec 
 
 ## Piloter les transferts directs
 
-Installer la v0.5 sur chaque poste. Les identités et associations existantes restent valables. La copie SMB conserve son fonctionnement propre.
+Installer la v0.5.1 sur chaque poste. Les identités et associations existantes restent valables. La copie SMB conserve son fonctionnement propre.
 
 - **File** — Pendant un envoi, préparer une autre sélection et cliquer sur Ajouter à la file. Le compteur affiche les prochains lots. Les lots partent dans leur ordre d'ajout, avec quatre destinataires simultanés par lot. La file reste en mémoire pendant la session.
 - **Pause** — Suspendre les données sortantes et les lots suivants. Reprendre conserve la session TLS. Les demandes d'accord, la préparation et la vérification finale continuent.
@@ -29,10 +35,10 @@ Installer la v0.5 sur chaque poste. Les identités et associations existantes re
 
 ## Envoyer directement des fichiers et des dossiers
 
-1. Utiliser la v0.5 sur chaque PC et associer les postes dans Réseau comme décrit ci-dessous.
+1. Utiliser la v0.5.1 sur chaque PC et associer les postes dans Réseau comme décrit ci-dessous.
 2. Dans Envoi direct, déposer la sélection dans la zone bleue ou utiliser les boutons Fichiers et Dossier. Tout le contenu des dossiers est inclus, y compris les fichiers cachés.
 3. Cocher un ou plusieurs postes associés et cliquer sur Envoyer. LinkShare calcule les empreintes SHA-256, puis propose la sélection à chaque poste. Les chemins relatifs, tailles et empreintes sont communiqués au poste associé avant acceptation.
-4. Chaque destinataire dispose de trois minutes pour accepter et choisir un dossier. Refuser ou annuler ne bloque pas les autres postes. Un seul envoi entrant est traité à la fois sur chaque PC.
+4. Chaque destinataire dispose de 170 secondes pour accepter et choisir un dossier. Refuser ou annuler ne bloque pas les autres postes. Un seul envoi entrant est traité à la fois sur chaque PC.
 5. Suivre la progression, le débit moyen et le temps restant par poste. La confirmation finale indique que tous les fichiers ont été vérifiés et enregistrés dans un nouveau sous-dossier LinkShare daté. Si la confirmation se perd, vérifier le dossier avant de relancer.
 
 Les lots sont limités à 10 000 éléments, 64 niveaux et 4 Mio de métadonnées. Les liens, jonctions et chemins en double sont refusés. Un arrêt brutal pendant la vérification peut laisser un dossier .partial. Les données reçues ne sont jamais ouvertes automatiquement.

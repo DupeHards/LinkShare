@@ -1,6 +1,6 @@
-<Window x:Class="LinkShare.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
- xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="LinkShare" Width="1100" Height="740"
- MinWidth="900" MinHeight="570" WindowStartupLocation="CenterScreen" Background="#101625"
+<Window xmlns:local="clr-namespace:LinkShare" x:Class="LinkShare.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="LinkShare" Width="1190" Height="800"
+ MinWidth="1040" MinHeight="680" WindowStartupLocation="CenterScreen" Background="#101625"
  Foreground="#F3F6FF" FontFamily="Segoe UI" FontSize="15">
  <Window.Resources>
   <Style TargetType="Button">
@@ -39,14 +39,47 @@
   </Style>
  </Window.Resources>
  <DockPanel>
+  <Border x:Name="ConfirmBar" DockPanel.Dock="Bottom" Background="#24314B" Padding="18" Visibility="Collapsed">
+   <DockPanel>
+    <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Orientation="Horizontal">
+     <Button x:Name="Reject" Click="Answer" Margin="12,0"/>
+     <Button x:Name="Accept" Click="Answer" Background="#3159BF"/>
+    </StackPanel>
+    <ScrollViewer MaxHeight="175" VerticalScrollBarVisibility="Auto">
+     <TextBlock x:Name="Question" TextWrapping="Wrap" VerticalAlignment="Center"/>
+    </ScrollViewer>
+   </DockPanel>
+  </Border>
+  <DockPanel x:Name="Workspace">
   <Border DockPanel.Dock="Left" Background="#0A1020" Width="210" Padding="18,30">
    <DockPanel>
     <StackPanel DockPanel.Dock="Top">
      <TextBlock FontSize="26" FontWeight="SemiBold" Margin="8,0,0,4"><Run Foreground="#64E5CB">◈ </Run>LinkShare</TextBlock>
-     <TextBlock Text="ADMINISTRATION   /   0.5" FontSize="11" Foreground="#91A7CA" Margin="10,0,0,18"/>
+     <TextBlock Text="{DynamicResource UiADMINISTRATION051}" FontSize="11" Foreground="#91A7CA" Margin="10,0,0,18"/>
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom">
-     <TextBlock Text="POSTE LOCAL" FontSize="11" Foreground="#91A7CA"/>
+     <TextBlock Text="{DynamicResource LanguageCaption}" Foreground="#91A7CA" FontSize="11"/>
+     <UniformGrid Rows="1" Margin="0,6,0,14">
+      <UniformGrid.Resources>
+       <Style TargetType="RadioButton">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+         <Border x:Name="Choice" Background="#24314B" CornerRadius="5" Margin="1" Padding="1,8">
+          <ContentPresenter HorizontalAlignment="Center"/>
+         </Border>
+         <ControlTemplate.Triggers>
+          <Trigger Property="IsChecked" Value="True"><Setter TargetName="Choice" Property="Background" Value="#3159BF"/></Trigger>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Choice" Property="Background" Value="#4268C9"/></Trigger>
+         </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+        <Setter Property="Foreground" Value="White"/><Setter Property="FontSize" Value="12"/>
+       </Style>
+      </UniformGrid.Resources>
+      <RadioButton x:Name="AutoChoice" Content="Auto" Tag="auto" Click="ChooseLanguage"/>
+      <RadioButton x:Name="FrChoice" Content="Français" Tag="fr" Click="ChooseLanguage"/>
+      <RadioButton x:Name="EnChoice" Content="English" Tag="en" Click="ChooseLanguage"/>
+     </UniformGrid>
+     <TextBlock Text="{DynamicResource UiTHISCOMPUTER}" FontSize="11" Foreground="#91A7CA"/>
      <TextBlock x:Name="Computer" Margin="0,6" TextWrapping="Wrap"/>
     </StackPanel>
     <ListBox x:Name="Nav" SelectionChanged="Navigate" Background="Transparent" BorderThickness="0" Foreground="White">
@@ -71,50 +104,51 @@
    <Grid>
     <DockPanel x:Name="Journal">
      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
-      <Button x:Name="ExplorerButton" Content="Activer le clic droit" Click="ChangeMenu"/>
-      <CheckBox x:Name="Notifications" Foreground="White" Content="Notifications Windows" IsChecked="True" Margin="20,12"/>
-      <Button Content="Purger les reprises" Click="Purge"/>
+      <Button x:Name="ExplorerButton" Content="{DynamicResource UiEnablecontextmenu}" Click="ChangeMenu"/>
+      <CheckBox x:Name="Notifications" Foreground="White" Content="{DynamicResource UiWindowsnotifications}" IsChecked="True" Margin="20,12"/>
+      <Button Content="{DynamicResource UiClearresumecache}" Click="Purge"/>
      </StackPanel>
      <ListView x:Name="Records"><ListView.View><GridView>
       <GridViewColumn Header="Date" Width="170" DisplayMemberBinding="{Binding Date}"/>
-      <GridViewColumn Header="Sens" Width="95" DisplayMemberBinding="{Binding Direction}"/>
-      <GridViewColumn Header="Poste" Width="140" DisplayMemberBinding="{Binding Address}"/>
-      <GridViewColumn Header="Contenu" Width="180" DisplayMemberBinding="{Binding Names}"/>
-      <GridViewColumn Header="Octets" Width="110" DisplayMemberBinding="{Binding Bytes}"/>
-      <GridViewColumn Header="Résultat" Width="460" DisplayMemberBinding="{Binding Status}"/>
+      <GridViewColumn Header="{DynamicResource UiDirection}" Width="95" DisplayMemberBinding="{Binding Direction}"/>
+      <GridViewColumn Header="{DynamicResource UiComputer}" Width="140" DisplayMemberBinding="{Binding Address}"/>
+      <GridViewColumn Header="{DynamicResource UiContents}" Width="180" DisplayMemberBinding="{Binding Names}"/>
+      <GridViewColumn Header="{DynamicResource UiBytes}" Width="110" DisplayMemberBinding="{Binding Bytes}"/>
+      <GridViewColumn Header="{DynamicResource UiResult}" Width="460" DisplayMemberBinding="{Binding Status}"/>
      </GridView></ListView.View></ListView>
     </DockPanel>
     <DockPanel x:Name="Direct">
      <Border DockPanel.Dock="Top" Background="#192D46" Padding="16" CornerRadius="12" AllowDrop="True" Drop="DropDirect" x:Name="DropArea">
       <StackPanel>
-       <TextBlock Text="Déposez des fichiers ou des dossiers ici" FontSize="18" HorizontalAlignment="Center"/>
+       <TextBlock Text="{DynamicResource UiDropfilesorfoldershere}" FontSize="18" HorizontalAlignment="Center"/>
        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
-        <Button Content="+ Fichiers" Click="AddFiles"/>
-        <Button Content="+ Dossier" Click="AddFolder" Margin="10,0"/>
-        <Button Content="Vider" Click="EmptyShipment"/>
+        <Button Content="{DynamicResource UiFiles}" Click="AddFiles"/>
+        <Button Content="{DynamicResource UiFolder}" Click="AddFolder" Margin="10,0"/>
+        <Button Content="{DynamicResource UiClear}" Click="EmptyShipment"/>
        </StackPanel>
       </StackPanel>
      </Border>
      <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
-      <Button DockPanel.Dock="Right" Content="Envoyer" Background="#3159BF" x:Name="SendButton" Click="SendDirect"/>
+      <Button DockPanel.Dock="Right" Content="{DynamicResource UiSend}" Background="#3159BF" x:Name="SendButton" Click="SendDirect"/>
       <TextBlock x:Name="Summary" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#BACBE9"/>
      </DockPanel>
      <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal">
       <Button x:Name="PauseButton" Content="Pause" Click="Pause" IsEnabled="False" Margin="0,0,10,0"/>
-      <TextBlock Text="Débit total en Kio/s" VerticalAlignment="Center"/>
-      <TextBox x:Name="Rate" Text="0" Width="86" Margin="8,0" ToolTip="0 = sans limite"/>
-      <Button Content="Appliquer" Click="ApplyRate"/>
-      <Button x:Name="Pending" Margin="10,0,0,0" Content="0 en attente" Click="ViewQueue"/>
+      <TextBlock Text="{DynamicResource UiTotallimitinKiBs}" VerticalAlignment="Center"/>
+      <TextBox x:Name="Rate" Text="0" Width="86" Margin="8,0" ToolTip="{DynamicResource Ui0unlimited}"/>
+      <Button Content="{DynamicResource UiApply}" Click="ApplyRate"/>
+      <Button x:Name="Pending" Margin="10,0,0,0" Content="{DynamicResource Ui0queued}" Click="ViewQueue"/>
      </StackPanel>
+     <TextBlock x:Name="QueuePreview" DockPanel.Dock="Bottom" Visibility="Collapsed" TextWrapping="Wrap" MaxHeight="76" Foreground="#A5B9DA"/>
      <ListBox DockPanel.Dock="Bottom" x:Name="Results" Background="#101625" Foreground="#64E5CB" BorderThickness="0" MaxHeight="95"/>
      <Grid Margin="0,14,0,0">
       <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
       <DockPanel Margin="0,0,12,0">
-       <TextBlock DockPanel.Dock="Top" Text="Sélection"/>
+       <TextBlock DockPanel.Dock="Top" Text="{DynamicResource UiSelection}"/>
        <ListView x:Name="Shipping"/>
       </DockPanel>
       <DockPanel Grid.Column="1">
-       <TextBlock DockPanel.Dock="Top" Text="Destinataires · clic pour cocher"/>
+       <TextBlock DockPanel.Dock="Top" Text="{DynamicResource UiRecipientsclicktoselect}"/>
        <ListView x:Name="Recipients" SelectionMode="Multiple">
         <ListView.ItemTemplate><DataTemplate>
          <CheckBox Foreground="#B6CBEB" Content="{Binding Address}" IsHitTestVisible="False" Focusable="False"
@@ -130,94 +164,85 @@
        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
        <StackPanel><TextBlock Text="Client"/><TextBox x:Name="Client"/></StackPanel>
        <StackPanel Grid.Column="1"><TextBlock Text="Site"/><TextBox x:Name="Site"/></StackPanel>
-       <StackPanel Grid.Column="2"><TextBlock Text="Nom DNS ou IP"/><TextBox x:Name="Host"/></StackPanel>
-       <Button Grid.Column="3" Content="+ Ajouter" Background="#3159BF" VerticalAlignment="Bottom" Click="Add"/>
+       <StackPanel Grid.Column="2"><TextBlock Text="{DynamicResource UiDNSnameorIP}"/><TextBox x:Name="Host"/></StackPanel>
+       <Button Grid.Column="3" Content="{DynamicResource UiAdd}" Background="#3159BF" VerticalAlignment="Bottom" Click="Add"/>
       </Grid>
      </Border>
      <DockPanel DockPanel.Dock="Bottom">
-      <Button DockPanel.Dock="Right" Content="Retirer la sélection" Click="Remove"/>
+      <Button DockPanel.Dock="Right" Content="{DynamicResource UiRemoveselected}" Click="Remove"/>
       <TextBlock x:Name="CountLabel" Foreground="#A5B9DA" VerticalAlignment="Center"/>
      </DockPanel>
      <ListView x:Name="Stations" SelectionMode="Single"><ListView.View><GridView>
-      <GridViewColumn Header="Poste" Width="240" DisplayMemberBinding="{Binding Host}"/>
+      <GridViewColumn Header="{DynamicResource UiComputer}" Width="240" DisplayMemberBinding="{Binding Host}"/>
       <GridViewColumn Header="Client" Width="190" DisplayMemberBinding="{Binding Client}"/>
       <GridViewColumn Header="Site" Width="190" DisplayMemberBinding="{Binding Site}"/>
      </GridView></ListView.View></ListView>
     </DockPanel>
     <DockPanel x:Name="Sites">
      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
-      <Button Content="Tous les postes" Click="Reset"/>
-      <Button Content="Afficher le site sélectionné" Background="#3159BF" Click="Choose" Margin="12,0"/>
+      <Button Content="{DynamicResource UiAllcomputers}" Click="Reset"/>
+      <Button Content="{DynamicResource UiShowselectedsite}" Background="#3159BF" Click="Choose" Margin="12,0"/>
      </StackPanel>
      <ListView x:Name="Groups" MouseDoubleClick="Choose"><ListView.View><GridView>
       <GridViewColumn Header="Client" Width="250" DisplayMemberBinding="{Binding Client}"/>
       <GridViewColumn Header="Site" Width="240" DisplayMemberBinding="{Binding Site}"/>
-      <GridViewColumn Header="Postes" Width="100" DisplayMemberBinding="{Binding Count}"/>
+      <GridViewColumn Header="{DynamicResource UiComputers}" Width="100" DisplayMemberBinding="{Binding Count}"/>
      </GridView></ListView.View></ListView>
     </DockPanel>
-    <DockPanel x:Name="Shares">
-     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
-      <Button Content="Actualiser" Click="RefreshShares"/>
-      <Button Content="Copier le chemin réseau" Click="CopyShare" Margin="12,0"/>
-       <Button Content="Gérer les partages" Click="Manage" Background="#3159BF"/>
-     </StackPanel>
-     <ListView x:Name="ShareList"><ListView.View><GridView>
-      <GridViewColumn Header="Partage réseau" Width="310" DisplayMemberBinding="{Binding Network}"/>
-      <GridViewColumn Header="Dossier local" Width="330" DisplayMemberBinding="{Binding Path}"/>
-     </GridView></ListView.View></ListView>
-    </DockPanel>
+    <local:SharePanel x:Name="Shares"/>
     <DockPanel x:Name="NetworkView">
      <StackPanel DockPanel.Dock="Top">
       <DockPanel>
-       <Button DockPanel.Dock="Right" x:Name="Toggle" Click="ToggleNetwork" Background="#3159BF" Content="Activer le réseau"/>
+       <Button DockPanel.Dock="Right" x:Name="Toggle" Click="ToggleNetwork" Background="#3159BF" Content="{DynamicResource UiEnablenetworking}"/>
        <StackPanel>
-        <TextBlock Text="Mon identité" Foreground="#64E5CB"/>
-        <TextBox x:Name="MyCode" IsReadOnly="True" Text="Réseau désactivé" FontFamily="Consolas" BorderThickness="0"/>
+        <TextBlock Text="{DynamicResource UiMyidentity}" Foreground="#64E5CB"/>
+        <TextBox x:Name="MyCode" IsReadOnly="True" Text="{DynamicResource UiNetworkingdisabled}" FontFamily="Consolas" BorderThickness="0"/>
        </StackPanel>
       </DockPanel>
-      <TextBlock x:Name="NetworkState" Text="Activez le réseau sur les deux postes pour les découvrir." Margin="0,10" Foreground="#BACBE9" TextWrapping="Wrap"/>
+      <TextBlock x:Name="NetworkState" Text="{DynamicResource UiEnablenetworkingonbothcomputerstodiscoverthem}" Margin="0,10" Foreground="#BACBE9" TextWrapping="Wrap"/>
       <Border Background="#192339" CornerRadius="10" Padding="14" x:Name="PairPanel" IsEnabled="False">
        <StackPanel>
-        <TextBlock Text="Sélectionnez un poste ou indiquez son IP ou DNS. Échangez vos codes sur un canal de confiance et validez sur chaque poste." TextWrapping="Wrap"/>
+        <TextBlock Text="{DynamicResource UiSelectacomputerorenteritsIPorDNSnameExchangecodesoveratrustedchannelandconfirmonbothcomputers}" TextWrapping="Wrap"/>
         <DockPanel Margin="0,10,0,0">
-         <Button DockPanel.Dock="Right" Content="Associer" Click="Pair" VerticalAlignment="Bottom"/>
-         <StackPanel DockPanel.Dock="Left" Width="175"><TextBlock Text="IP ou DNS"/><TextBox x:Name="Address"/></StackPanel>
-         <StackPanel><TextBlock Text="Code du poste distant"/><TextBox x:Name="RemoteCode" FontFamily="Consolas"/></StackPanel>
+         <Button DockPanel.Dock="Right" Content="{DynamicResource UiPair}" Click="Pair" VerticalAlignment="Bottom"/>
+         <StackPanel DockPanel.Dock="Left" Width="175"><TextBlock Text="{DynamicResource UiIPorDNS}"/><TextBox x:Name="Address"/></StackPanel>
+         <StackPanel><TextBlock Text="{DynamicResource UiRemotecomputercode}"/><TextBox x:Name="RemoteCode" FontFamily="Consolas"/></StackPanel>
         </DockPanel>
        </StackPanel>
       </Border>
      </StackPanel>
      <DockPanel DockPanel.Dock="Bottom">
-      <Button DockPanel.Dock="Right" Click="Revoke" Content="Révoquer la sélection"/>
-      <TextBlock Text="Détection locale toutes les 5 secondes" Foreground="#A5B9DA" VerticalAlignment="Center"/>
+      <Button DockPanel.Dock="Right" Click="Revoke" Content="{DynamicResource UiRevokeselected}"/>
+      <TextBlock Text="{DynamicResource UiLocaldiscoveryevery5seconds}" Foreground="#A5B9DA" VerticalAlignment="Center"/>
      </DockPanel>
      <ListView x:Name="Nodes" SelectionMode="Single" SelectionChanged="SelectPeer">
       <ListView.View><GridView>
-       <GridViewColumn Header="Adresse" Width="215" DisplayMemberBinding="{Binding Address}"/>
-       <GridViewColumn Header="État" Width="235" DisplayMemberBinding="{Binding State}"/>
-       <GridViewColumn Header="Identité" Width="150" DisplayMemberBinding="{Binding ShortCode}"/>
+       <GridViewColumn Header="{DynamicResource UiAddress}" Width="215" DisplayMemberBinding="{Binding Address}"/>
+       <GridViewColumn Header="{DynamicResource UiStatus}" Width="235" DisplayMemberBinding="{Binding State}"/>
+       <GridViewColumn Header="{DynamicResource UiIdentity}" Width="150" DisplayMemberBinding="{Binding ShortCode}"/>
       </GridView></ListView.View>
      </ListView>
     </DockPanel>
     <DockPanel x:Name="Files">
      <Border DockPanel.Dock="Top" CornerRadius="12" Background="#192D46" Padding="24" AllowDrop="True" Drop="DropFiles">
       <StackPanel>
-       <TextBlock Text="Déposez vos fichiers ici" HorizontalAlignment="Center" FontSize="21" Margin="0,0,0,12"/>
+       <TextBlock Text="{DynamicResource UiDropfileshere}" HorizontalAlignment="Center" FontSize="21" Margin="0,0,0,12"/>
        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-        <Button Content="Choisir des fichiers" Background="#3159BF" Click="Pick"/>
-        <Button Content="Vider" Click="ClearFiles" Margin="10,0,0,0"/>
+        <Button Content="{DynamicResource UiChoosefiles}" Background="#3159BF" Click="Pick"/>
+        <Button Content="{DynamicResource UiClear}" Click="ClearFiles" Margin="10,0,0,0"/>
        </StackPanel>
       </StackPanel>
      </Border>
      <StackPanel DockPanel.Dock="Bottom">
-      <TextBlock Text="Destination locale ou partage SMB"/>
-      <DockPanel Margin="0,4,0,16"><Button DockPanel.Dock="Right" Content="Parcourir" Click="Browse"/><TextBox x:Name="Folder" Margin="0,0,10,0"/></DockPanel>
-      <Button Content="Copier sans écraser" Click="Send" Background="#3159BF"/>
+      <TextBlock Text="{DynamicResource UiLocalfolderorSMBshare}"/>
+      <DockPanel Margin="0,4,0,16"><Button DockPanel.Dock="Right" Content="{DynamicResource UiBrowse}" Click="Browse"/><TextBox x:Name="Folder" Margin="0,0,10,0"/></DockPanel>
+      <Button Content="{DynamicResource UiCopywithoutoverwriting}" Click="Send" Background="#3159BF"/>
       <TextBox x:Name="Status" IsReadOnly="True" MaxHeight="90" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" BorderThickness="0"/>
      </StackPanel>
      <ListView x:Name="Queue"/>
     </DockPanel>
    </Grid>
   </DockPanel>
+ </DockPanel>
  </DockPanel>
 </Window>

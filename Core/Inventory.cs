@@ -24,7 +24,7 @@ public sealed class Inventory
         cmd.CommandText = "PRAGMA user_version";
         var version = Convert.ToInt32(cmd.ExecuteScalar());
         if (version == 1) return;
-        if (version != 0) throw new InvalidDataException("Version de base inconnue.");
+        if (version != 0) throw new InvalidDataException(Ui.Pick("Version de base inconnue.", "Unknown database version."));
         cmd.CommandText = """
             CREATE TABLE stations (
                 client TEXT NOT NULL COLLATE ORDINAL_CI,
@@ -38,10 +38,10 @@ public sealed class Inventory
         if (File.Exists(xml))
         {
             var root = XElement.Load(xml);
-            if (root.Name != "inventaire") throw new InvalidDataException("Inventaire XML invalide.");
+            if (root.Name != "inventaire") throw new InvalidDataException(Ui.Pick("Inventaire XML invalide.", "Invalid inventory XML."));
             foreach (var node in root.Elements())
             {
-                if (node.Name != "poste") throw new InvalidDataException("Élément XML inconnu.");
+                if (node.Name != "poste") throw new InvalidDataException(Ui.Pick("Élément XML inconnu.", "Unknown XML element."));
                 Insert(db, tx, new((string?)node.Attribute("client") ?? "",
                     (string?)node.Attribute("site") ?? "", (string?)node.Attribute("hote") ?? ""));
             }
@@ -80,14 +80,14 @@ public sealed class Inventory
     {
         if (string.IsNullOrWhiteSpace(s.Client) || string.IsNullOrWhiteSpace(s.Site)
             || Uri.CheckHostName(s.Host.Trim()) == UriHostNameType.Unknown)
-            throw new ArgumentException("Indiquez un client, un site et un nom DNS ou une IP valide.");
+            throw new ArgumentException(Ui.Pick("Indiquez un client, un site et un nom DNS ou une IP valide.", "Enter a client, a site and a valid DNS name or IP address."));
         using var cmd = db.CreateCommand();
         cmd.Transaction = tx;
         cmd.CommandText = "INSERT INTO stations VALUES ($c,$s,$h)";
         Bind(cmd, s);
         try { cmd.ExecuteNonQuery(); }
         catch (SqliteException e) when (e.SqliteExtendedErrorCode == 2067)
-        { throw new InvalidOperationException("Ce poste existe déjà sur ce site.", e); }
+        { throw new InvalidOperationException(Ui.Pick("Ce poste existe déjà sur ce site.", "This computer is already registered at this site."), e); }
     }
 
     private static void Bind(SqliteCommand cmd, Station s)

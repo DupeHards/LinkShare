@@ -1,0 +1,168 @@
+global using LinkShare.Core;
+using System.Windows;
+using System.Windows.Controls;
+
+namespace LinkShare;
+
+public partial class MainWindow
+{
+    TaskCompletionSource<bool>? decision;
+
+    internal async Task<bool> Confirm(string question,bool incoming = false)
+    {
+        if (decision != null) return false;
+        decision = new TaskCompletionSource<bool>();
+        Question.Text = question;
+        Accept.Content = incoming ? Ui.Pick("Accepter","Accept") : Ui.Pick("Confirmer","Confirm");
+        Reject.Content = incoming ? Ui.Pick("Refuser","Decline") : Ui.Pick("Annuler","Cancel");
+        ConfirmBar.Visibility = Visibility.Visible;
+        Workspace.IsEnabled = false;
+        Reject.Focus();
+        try
+        {
+            return incoming ? await decision.Task.WaitAsync(TimeSpan.FromSeconds(170)) : await decision.Task;
+        }
+        catch (TimeoutException) { return false; }
+        finally
+        {
+            decision = null;
+            ConfirmBar.Visibility = Visibility.Collapsed;
+            Workspace.IsEnabled = true;
+            Question.Text = "";
+        }
+    }
+
+    void Answer(object sender,RoutedEventArgs e) => decision?.TrySetResult(sender == Accept);
+
+    static void SetLabels()
+    {
+        var labels = Application.Current.Resources;
+        labels["UiADMINISTRATION051"] = Ui.Pick("ADMINISTRATION   /   0.5.1", "ADMINISTRATION   /   0.5.1");
+        labels["UiTHISCOMPUTER"] = Ui.Pick("POSTE LOCAL", "THIS COMPUTER");
+        labels["UiEnablecontextmenu"] = Ui.Pick("Activer le clic droit", "Enable context menu");
+        labels["UiWindowsnotifications"] = Ui.Pick("Notifications Windows", "Windows notifications");
+        labels["UiClearresumecache"] = Ui.Pick("Purger les reprises", "Clear resume cache");
+        labels["UiDirection"] = Ui.Pick("Sens", "Direction");
+        labels["UiComputer"] = Ui.Pick("Poste", "Computer");
+        labels["UiContents"] = Ui.Pick("Contenu", "Contents");
+        labels["UiBytes"] = Ui.Pick("Octets", "Bytes");
+        labels["UiResult"] = Ui.Pick("Résultat", "Result");
+        labels["UiDropfilesorfoldershere"] = Ui.Pick("Déposez des fichiers ou des dossiers ici", "Drop files or folders here");
+        labels["UiFiles"] = Ui.Pick("+ Fichiers", "+ Files");
+        labels["UiFolder"] = Ui.Pick("+ Dossier", "+ Folder");
+        labels["UiClear"] = Ui.Pick("Vider", "Clear");
+        labels["UiSend"] = Ui.Pick("Envoyer", "Send");
+        labels["UiTotallimitinKiBs"] = Ui.Pick("Débit total en Kio/s", "Total limit in KiB/s");
+        labels["Ui0unlimited"] = Ui.Pick("0 = sans limite", "0 = unlimited");
+        labels["UiApply"] = Ui.Pick("Appliquer", "Apply");
+        labels["Ui0queued"] = Ui.Pick("0 en attente", "0 queued");
+        labels["UiSelection"] = Ui.Pick("Sélection", "Selection");
+        labels["UiRecipientsclicktoselect"] = Ui.Pick("Destinataires · clic pour cocher", "Recipients · click to select");
+        labels["UiDNSnameorIP"] = Ui.Pick("Nom DNS ou IP", "DNS name or IP");
+        labels["UiAdd"] = Ui.Pick("+ Ajouter", "+ Add");
+        labels["UiRemoveselected"] = Ui.Pick("Retirer la sélection", "Remove selected");
+        labels["UiAllcomputers"] = Ui.Pick("Tous les postes", "All computers");
+        labels["UiShowselectedsite"] = Ui.Pick("Afficher le site sélectionné", "Show selected site");
+        labels["UiComputers"] = Ui.Pick("Postes", "Computers");
+        labels["UiEnablenetworking"] = Ui.Pick("Activer le réseau", "Enable networking");
+        labels["UiMyidentity"] = Ui.Pick("Mon identité", "My identity");
+        labels["UiNetworkingdisabled"] = Ui.Pick("Réseau désactivé", "Networking disabled");
+        labels["UiEnablenetworkingonbothcomputerstodiscoverthem"] = Ui.Pick("Activez le réseau sur les deux postes pour les découvrir.", "Enable networking on both computers to discover them.");
+        labels["UiSelectacomputerorenteritsIPorDNSnameExchangecodesoveratrustedchannelandconfirmonbothcomputers"] = Ui.Pick("Sélectionnez un poste ou indiquez son IP ou DNS. Échangez vos codes sur un canal de confiance et validez sur chaque poste.", "Select a computer or enter its IP or DNS name. Exchange codes over a trusted channel and confirm on both computers.");
+        labels["UiPair"] = Ui.Pick("Associer", "Pair");
+        labels["UiIPorDNS"] = Ui.Pick("IP ou DNS", "IP or DNS");
+        labels["UiRemotecomputercode"] = Ui.Pick("Code du poste distant", "Remote computer code");
+        labels["UiRevokeselected"] = Ui.Pick("Révoquer la sélection", "Revoke selected");
+        labels["UiLocaldiscoveryevery5seconds"] = Ui.Pick("Détection locale toutes les 5 secondes", "Local discovery every 5 seconds");
+        labels["UiAddress"] = Ui.Pick("Adresse", "Address");
+        labels["UiStatus"] = Ui.Pick("État", "Status");
+        labels["UiIdentity"] = Ui.Pick("Identité", "Identity");
+        labels["UiDropfileshere"] = Ui.Pick("Déposez vos fichiers ici", "Drop files here");
+        labels["UiChoosefiles"] = Ui.Pick("Choisir des fichiers", "Choose files");
+        labels["UiLocalfolderorSMBshare"] = Ui.Pick("Destination locale ou partage SMB", "Local folder or SMB share");
+        labels["UiBrowse"] = Ui.Pick("Parcourir", "Browse");
+        labels["UiCopywithoutoverwriting"] = Ui.Pick("Copier sans écraser", "Copy without overwriting");
+        labels["UiCopynetworkpath"] = Ui.Pick("Copier le chemin réseau", "Copy network path");
+        labels["UiRefresh"] = Ui.Pick("Actualiser", "Refresh");
+        labels["UiNew"] = Ui.Pick("+ Nouveau", "+ New");
+        labels["UiLOCALSHARES"] = Ui.Pick("PARTAGES LOCAUX", "LOCAL SHARES");
+        labels["UiImportlocalshares"] = Ui.Pick("Importer les partages locaux", "Import local shares");
+        labels["UiExportconfiguration"] = Ui.Pick("Exporter la configuration", "Export configuration");
+        labels["UiOpenbackups"] = Ui.Pick("Voir les sauvegardes", "Open backups");
+        labels["UiSharename"] = Ui.Pick("Nom SMB", "Share name");
+        labels["UiLocalfolder"] = Ui.Pick("Dossier local", "Local folder");
+        labels["UiEditdescription"] = Ui.Pick("Modifier la description", "Edit description");
+        labels["UiRemoveshare"] = Ui.Pick("Supprimer le partage", "Remove share");
+        labels["UiUsersandgroups"] = Ui.Pick("Utilisateurs et groupes", "Users and groups");
+        labels["UiLocalorActiveDirectoryaccountCOMPUTERnameorDOMAINname"] = Ui.Pick("Compte local ou Active Directory · POSTE\\nom ou DOMAINE\\nom", "Local or Active Directory account · COMPUTER\\name or DOMAIN\\name");
+        labels["UiResolve"] = Ui.Pick("Résoudre", "Resolve");
+        labels["UiEffectiveaccess"] = Ui.Pick("Droits effectifs", "Effective access");
+        labels["UiRead"] = Ui.Pick("Lecture", "Read");
+        labels["UiChange"] = Ui.Pick("Modification", "Change");
+        labels["UiFullcontrol"] = Ui.Pick("Contrôle total", "Full control");
+        labels["UiRemoveexplicitgrants"] = Ui.Pick("Retirer les autorisations explicites", "Remove explicit grants");
+        labels["UiCreateshare"] = Ui.Pick("Créer le partage", "Create share");
+        labels["UiApplySMB"] = Ui.Pick("Appliquer SMB", "Apply SMB");
+        labels["UiApplyNTFS"] = Ui.Pick("Appliquer NTFS", "Apply NTFS");
+        labels["UiNTFSpropagatetoinheritingsubfoldersandfiles"] = Ui.Pick("NTFS · transmettre aux sous-dossiers et fichiers héritant des droits", "NTFS · propagate to inheriting subfolders and files");
+        labels["LanguageCaption"] = Ui.Pick("LANGUE", "LANGUAGE");
+    }
+
+    void CheckLanguage()
+    {
+        AutoChoice.IsChecked = Ui.Preference == "auto";
+        FrChoice.IsChecked = Ui.Preference == "fr";
+        EnChoice.IsChecked = Ui.Preference == "en";
+    }
+
+    void ChooseLanguage(object sender,RoutedEventArgs e)
+    {
+        try { SetLanguage((string)((RadioButton)sender).Tag); }
+        catch (Exception ex) { CheckLanguage(); Info(ex.Message); }
+    }
+
+    void SetLanguage(string code)
+    {
+        Ui.Save(networkFolder,code);
+        SetLabels();
+        CheckLanguage();
+        var index = Nav.SelectedIndex;
+        var selected = Recipients.SelectedItems.Cast<Peer>().ToArray();
+        Nav.ItemsSource = pages;
+        Nav.SelectedIndex = index;
+        foreach (var peer in selected)
+            if (Recipients.Items.Contains(peer) && !Recipients.SelectedItems.Contains(peer)) Recipients.SelectedItems.Add(peer);
+        Shares.Localize();
+        Toggle.Content = network == null ? Ui.Pick("Activer le réseau","Enable networking") : Ui.Pick("Désactiver","Disable");
+        if (network == null)
+        {
+            MyCode.Text = Ui.Pick("Réseau désactivé","Networking disabled");
+            NetworkState.SetResourceReference(TextBlock.TextProperty,"UiEnablenetworkingonbothcomputerstodiscoverthem");
+        }
+        PauseButton.Content = network?.Traffic.Paused == true ? Ui.Pick("Reprendre","Resume") : "Pause";
+        SendButton.Content = sending ? Ui.Pick("Ajouter à la file","Add to queue") : Ui.Pick("Envoyer","Send");
+        Pending.Content = Ui.Pick($"{backlog.Count} en attente",$"{backlog.Count} queued");
+        UpdatePreview();
+        if (!busy && queue.Count > 0) Status.Text = Ui.Pick($"{queue.Count} fichier(s) sélectionné(s)",$"{queue.Count} files selected");
+        if (!receiving) Incoming.Text = "";
+        if (icon != null) UpdateMenu(true);
+    }
+
+    static string HistoryText(string value)
+    {
+        foreach (var (fr,en) in new[] {
+            ("Envoi","Sent"), ("Réception","Received"), ("Refusé","Declined"),
+            ("Vérifié · ","Verified · "), ("Interrompu · ","Interrupted · "),
+            ("Envoi refusé","Transfer declined"), ("Destinataire occupé","Recipient busy"),
+            ("Délai dépassé","Timed out"), ("Reçu et vérifié","Received and verified") })
+        {
+            string from = Ui.Pick(en,fr);
+            if (value == from || (from.EndsWith(" · ") && value.StartsWith(from,StringComparison.Ordinal)))
+                return Ui.Pick(fr,en)+value[from.Length..];
+        }
+        return value;
+    }
+
+    void ShowHistory() => Records.ItemsSource = history.Recent().Select(r => r with
+        { Direction = HistoryText(r.Direction), Status = HistoryText(r.Status) }).ToList();
+}

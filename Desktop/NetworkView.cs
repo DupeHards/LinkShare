@@ -13,7 +13,7 @@ public partial class MainWindow
     X509Certificate2? identity;
     record Row(string Address, string Code, string State, bool Trusted)
     {
-        public string ShortCode => Trusted ? Code[..8] + "…" : "Non vérifiée";
+        public string ShortCode => Trusted ? Code[..8] + "…" : Ui.Pick("Non vérifiée", "Unverified");
     }
 
     X509Certificate2 LoadIdentity()
@@ -46,8 +46,8 @@ public partial class MainWindow
             network = new PeerNetwork(identity,networkFolder);
             network.RequestFolder = AskFolder;
             network.Receiving = ReceiveStatus;
-            network.Received = (peer,parcel,result) => Dispatcher.InvokeAsync(() => Record("Réception",peer,parcel,result));
-            Toggle.Content = "Désactiver";
+            network.Received = (peer,parcel,result) => Dispatcher.InvokeAsync(() => Record(Ui.Pick("Réception", "Received"),peer,parcel,result));
+            Toggle.Content = Ui.Pick("Désactiver", "Disable");
             PairPanel.IsEnabled = true;
             MyCode.Text = network.Code;
             _ = MonitorPeers(network);
@@ -60,12 +60,12 @@ public partial class MainWindow
         network?.Dispose();
         network = null;
         Nodes.ItemsSource = null;
-        Toggle.Content = "Activer le réseau";
+        Toggle.Content = Ui.Pick("Activer le réseau", "Enable networking");
         PairPanel.IsEnabled = false;
         Address.Clear();
         RemoteCode.Clear();
-        MyCode.Text = "Réseau désactivé";
-        NetworkState.Text = "Détection et écoute arrêtées.";
+        MyCode.Text = Ui.Pick("Réseau désactivé", "Networking disabled");
+        NetworkState.Text = Ui.Pick("Détection et écoute arrêtées.", "Discovery and listening stopped.");
     }
 
     async Task MonitorPeers(PeerNetwork current)
@@ -85,13 +85,13 @@ public partial class MainWindow
                 if (network != current) return;
                 var selected = Nodes.SelectedItem as Row;
                 var rows = current.Peers.Select(p => new Row(p.Address,p.Code,
-                    online.Contains(p.Code) ? "En ligne · TLS" : "Hors ligne ou non validé",true))
-                    .Concat(current.Discovered().Select(p => new Row(p.Address,p.Code,"Détecté · à associer",false))).ToList();
+                    online.Contains(p.Code) ? Ui.Pick("En ligne · TLS", "Online · TLS") : Ui.Pick("Hors ligne ou non validé", "Offline or unverified"),true))
+                    .Concat(current.Discovered().Select(p => new Row(p.Address,p.Code,Ui.Pick("Détecté · à associer", "Discovered · pair to connect"),false))).ToList();
                 Nodes.ItemsSource = rows;
                 Nodes.SelectedItem = rows.Find(r => r.Code == selected?.Code);
                 NetworkState.Text = current.DiscoveryError == null
-                    ? $"{online.Count} en ligne · {rows.Count} poste(s) visible(s) · TCP et UDP {PeerNetwork.Port}"
-                    : "Découverte indisponible. Ajout manuel possible. " + current.DiscoveryError;
+                    ? Ui.Pick($"{online.Count} en ligne · {rows.Count} poste(s) visible(s) · TCP et UDP {PeerNetwork.Port}", $"{online.Count} online · {rows.Count} computers visible · TCP and UDP {PeerNetwork.Port}")
+                    : Ui.Pick("Découverte indisponible. Ajout manuel possible. ", "Discovery unavailable. You can still add computers manually. ") + current.DiscoveryError;
             }
             catch (Exception ex) { if (network == current) NetworkState.Text = ex.Message; }
             await Task.Delay(5000);
@@ -116,15 +116,15 @@ public partial class MainWindow
             Address.Clear();
             RemoteCode.Clear();
             Nodes.SelectedItem = null;
-            NetworkState.Text = "Identité enregistrée. Validez aussi sur le poste distant.";
+            NetworkState.Text = Ui.Pick("Identité enregistrée. Validez aussi sur le poste distant.", "Identity saved. Confirm on the other computer too.");
         }
         catch (Exception ex) { Info(ex.Message); }
     }
 
-    void Revoke(object sender, RoutedEventArgs e)
+    async void Revoke(object sender, RoutedEventArgs e)
     {
         if (network == null || Nodes.SelectedItem is not Row { Trusted: true } row) return;
-        if (MessageBox.Show(this,$"Révoquer {row.Address} ?","LinkShare",MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+        if (!await Confirm(Ui.Pick($"Révoquer {row.Address} ?", $"Revoke access for {row.Address}?"))) return;
         try { network.Forget(row.Code); Nodes.ItemsSource = null; }
         catch (Exception ex) { Info(ex.Message); }
     }

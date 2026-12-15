@@ -40,12 +40,12 @@ public static class EffectiveAccess
 
     public static string Describe(int mask)
     {
-        if ((mask & 0x1f01ff) == 0x1f01ff) return "Contrôle total";
+        if ((mask & 0x1f01ff) == 0x1f01ff) return Ui.Pick("Contrôle total", "Full control");
         var rights = new List<string>();
-        foreach (var (bit,label) in new[]{ (1,"Lister"),(2,"Créer fichier"),(4,"Créer dossier"),
-            (32,"Traverser"),(64,"Supprimer enfants"),(65536,"Supprimer"),(262144,"Modifier droits"),(524288,"Propriétaire") })
+        foreach (var (bit,label) in new[]{ (1,Ui.Pick("Lister", "List folder")),(2,Ui.Pick("Créer fichier", "Create file")),(4,Ui.Pick("Créer dossier", "Create folder")),
+            (32,Ui.Pick("Traverser", "Traverse")),(64,Ui.Pick("Supprimer enfants", "Delete children")),(65536,Ui.Pick("Supprimer", "Delete")),(262144,Ui.Pick("Modifier droits", "Change permissions")),(524288,Ui.Pick("Propriétaire", "Take ownership")) })
             if ((mask & bit) != 0) rights.Add(label);
-        return (rights.Count == 0 ? "Aucun droit principal" : string.Join(", ",rights)) + $" (0x{mask:X})";
+        return (rights.Count == 0 ? Ui.Pick("Aucun droit principal", "No primary rights") : string.Join(", ",rights)) + $" (0x{mask:X})";
     }
 
     static int ReadMask(IntPtr context,string sddl)
@@ -57,7 +57,7 @@ public static class EffectiveAccess
             foreach (GenericAce ace in sd.DiscretionaryAcl)
             {
                 if (ace is not CommonAce a || a.IsCallback)
-                    throw new InvalidOperationException("Règle avancée. Contrôlez les droits dans Windows.");
+                    throw new InvalidOperationException(Ui.Pick("Règle avancée. Contrôlez les droits dans Windows.", "Advanced rule. Check permissions in Windows."));
                 int mask = a.AccessMask & 0x0fffffff;
                 if ((a.AccessMask & int.MinValue) != 0) mask |= 0x120089;
                 if ((a.AccessMask & 0x40000000) != 0) mask |= 0x120116;
@@ -89,7 +89,7 @@ public static class EffectiveAccess
         int n=512,d=512;
         if (!LookupAccountSid(null,sid,new StringBuilder(n),ref n,new StringBuilder(d),ref d,out var type))
             throw new Win32Exception();
-        if (type != 1) throw new ArgumentException("Utilisez un compte utilisateur pour le calcul, pas un groupe.");
+        if (type != 1) throw new ArgumentException(Ui.Pick("Utilisez un compte utilisateur pour le calcul, pas un groupe.", "Choose a user account for this calculation, not a group."));
         if (!AuthzInitializeResourceManager(1,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero,"LinkShare",out var manager))
             throw new Win32Exception();
         try

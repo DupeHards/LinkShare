@@ -60,9 +60,9 @@ public sealed partial class Parcel
     {
         var token = timeout.Token;
         long start = await ReadNumber(stream,token);
-        if (start < 0 || start > Total) throw new InvalidDataException("Position de reprise invalide.");
+        if (start < 0 || start > Total) throw new InvalidDataException(Ui.Pick("Position de reprise invalide.", "Invalid resume position."));
         long skip = start, sent = start, last = -300;
-        if (start > 0) report($"Reprise à {start:N0} octets");
+        if (start > 0) report(Ui.Pick($"Reprise à {start:N0} octets", $"Resuming at {start:N0} bytes"));
         var watch = Stopwatch.StartNew();
         byte[] buffer = new byte[Chunk];
         async Task Pulse()
@@ -75,7 +75,7 @@ public sealed partial class Parcel
             var entry = Items[i];
             if (skip >= entry.Size) { skip -= entry.Size; continue; }
             using var input = File.OpenRead(sources[i]);
-            if (input.Length != entry.Size) throw new InvalidDataException("Fichier modifié.");
+            if (input.Length != entry.Size) throw new InvalidDataException(Ui.Pick("Fichier modifié.", "File changed."));
             input.Position = skip;
             skip = 0;
             while (input.Position < entry.Size)
@@ -85,7 +85,7 @@ public sealed partial class Parcel
                 int n = await input.ReadAsync(buffer.AsMemory(0,max),token);
                 if (n == 0) throw new EndOfStreamException();
                 await flow.Wait(n,Pulse,token);
-                if (!trusted()) throw new InvalidOperationException("Association révoquée.");
+                if (!trusted()) throw new InvalidOperationException(Ui.Pick("Association révoquée.", "Pairing revoked."));
                 await stream.WriteAsync(Frame(n),token);
                 await stream.WriteAsync(buffer.AsMemory(0,n),token);
                 sent += n;
@@ -96,7 +96,7 @@ public sealed partial class Parcel
                 }
             }
         }
-        report("Vérification à destination");
+        report(Ui.Pick("Vérification à destination", "Verifying at destination"));
     }
 
     internal async Task<string> Download(Stream stream,string cache,string folder,
@@ -116,11 +116,11 @@ public sealed partial class Parcel
             var buffer = new byte[Chunk];
             while (partial.Position < Total)
             {
-                if (!trusted()) throw new InvalidOperationException("Association révoquée.");
+                if (!trusted()) throw new InvalidOperationException(Ui.Pick("Association révoquée.", "Pairing revoked."));
                 timeout.CancelAfter(60000);
                 long count = await ReadNumber(stream,token);
                 if (count < 0 || count > Chunk || count > Total-partial.Position)
-                    throw new InvalidDataException("Bloc invalide.");
+                    throw new InvalidDataException(Ui.Pick("Bloc invalide.", "Invalid block."));
                 if (count != 0)
                 {
                     await stream.ReadExactlyAsync(buffer.AsMemory(0,(int)count),token);
@@ -129,11 +129,11 @@ public sealed partial class Parcel
                 if (watch.ElapsedMilliseconds-last >= 250)
                 {
                     last = watch.ElapsedMilliseconds;
-                    report(count == 0 ? "En pause" : new Meter(partial.Position,Total,
+                    report(count == 0 ? Ui.Pick("En pause", "Paused") : new Meter(partial.Position,Total,
                         (partial.Position-start)/Math.Max(.001,watch.Elapsed.TotalSeconds)).ToString());
                 }
             }
-            report("Vérification SHA-256");
+            report(Ui.Pick("Vérification SHA-256", "Checking SHA-256"));
             partial.Position = 0;
             string result = (await MoveData(partial,folder,null,timeout,trusted))!;
             discard = true;

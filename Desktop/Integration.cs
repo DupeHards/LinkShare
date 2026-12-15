@@ -33,10 +33,21 @@ public partial class MainWindow
 
     static string Key(string kind) => @"Software\Classes\"+kind+Verb;
 
-    void UpdateMenu()
+    void UpdateMenu(bool relabel = false)
     {
         using var key = Registry.CurrentUser.OpenSubKey(Key("*")+@"\command");
-        ExplorerButton.Content = key == null ? "Activer le clic droit" : "Retirer le clic droit";
+        if (relabel && key != null)
+        {
+            foreach (var kind in new[]{"Directory","*"})
+            {
+                using var verb = Registry.CurrentUser.OpenSubKey(Key(kind),true);
+                using var command = verb?.OpenSubKey("command");
+                if (command?.GetValue("") is string value &&
+                    value.Equals("\""+Environment.ProcessPath+"\" --send \"%1\"",StringComparison.OrdinalIgnoreCase))
+                    verb!.SetValue("",Ui.Pick("Envoyer avec LinkShare","Send with LinkShare"));
+            }
+        }
+        ExplorerButton.Content = key == null ? Ui.Pick("Activer le clic droit", "Enable context menu") : Ui.Pick("Retirer le clic droit", "Remove context menu");
     }
 
     void ChangeMenu(object sender,RoutedEventArgs e)
@@ -45,7 +56,7 @@ public partial class MainWindow
         {
             string exe = Environment.ProcessPath!;
             if (Path.GetFileName(exe).Equals("dotnet.exe",StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("Lancez LinkShare.exe pour activer le menu.");
+                throw new InvalidOperationException(Ui.Pick("Lancez LinkShare.exe pour activer le menu.", "Launch LinkShare.exe to enable the menu."));
             using var existing = Registry.CurrentUser.OpenSubKey(Key("*"));
             bool remove = existing != null;
             existing?.Dispose();
@@ -53,7 +64,7 @@ public partial class MainWindow
             {
                 if (remove) { Registry.CurrentUser.DeleteSubKeyTree(Key(kind),false); continue; }
                 using var verb = Registry.CurrentUser.CreateSubKey(Key(kind));
-                verb.SetValue("","Envoyer avec LinkShare");
+                verb.SetValue("",Ui.Pick("Envoyer avec LinkShare", "Send with LinkShare"));
                 verb.SetValue("Icon","\""+exe+"\"");
                 using var command = verb.CreateSubKey("command");
                 command.SetValue("","\""+exe+"\" --send \"%1\"");
