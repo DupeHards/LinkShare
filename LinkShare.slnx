@@ -9,4 +9,5 @@
     <Project Path="Tests/LinkShare.Tests.csproj" />
   </Folder>
   <Project Path="Agent/LinkShare.Agent.csproj" />
+  <Project Path="Server/LinkShare.Server.csproj" />
 </Solution>

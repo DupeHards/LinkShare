@@ -6,6 +6,8 @@ if ($OfflineSdk) { $flags+='--no-build' } else { $flags+=@('-r','win-x64','--sel
 dotnet publish Agent/LinkShare.Agent.csproj -c Release -o artifacts/Agent @flags
 if ($LASTEXITCODE) { throw 'Agent' }
 $bundle='artifacts/LinkShare'
+dotnet publish Server/LinkShare.Server.csproj -c Release -o "$bundle/Server" @flags
+if ($LASTEXITCODE) { throw 'Server' }
 $payload=New-Item -ItemType Directory -Force -Path "$bundle/AgentPayload"
 Get-ChildItem artifacts/Agent -File | Copy-Item -Destination $payload.FullName
 Copy-Item Deploy.ps1,LISEZMOI.md,LISEZMOI.en.md -Destination $bundle

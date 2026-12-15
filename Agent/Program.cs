@@ -30,12 +30,37 @@ sealed class Agent : ServiceBase
         });
     }
 
+    int publishing;
+    async Task Publish(string snapshot)
+    {
+        if (Interlocked.Exchange(ref publishing,1)!=0) return;
+        try
+        {
+            using var key=Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Policies\LinkShare");
+            if (key?.GetValue("Central") is not string json || string.IsNullOrWhiteSpace(json)) return;
+            var config=JsonSerializer.Deserialize<Endpoint>(json)!;
+            await CentralLink.Send(config,new(config.Client,"report",Data:JsonSerializer.Deserialize<Health>(snapshot)),
+                System.Security.Cryptography.X509Certificates.StoreLocation.LocalMachine);
+        }
+        catch (Exception ex)
+        {
+            try { EventLog.WriteEntry(NameInWindows,ex.Message,EventLogEntryType.Warning,802); }
+            catch { }
+        }
+        finally { Volatile.Write(ref publishing,0); }
+    }
+
     void Report(object? ignored)
     {
         lock (gate)
         {
             if (timer == null) return;
-            try { EventLog.WriteEntry(NameInWindows, Snapshot(), EventLogEntryType.Information, 800); }
+            try
+            {
+                var snapshot=Snapshot();
+                _=Task.Run(()=>Publish(snapshot));
+                EventLog.WriteEntry(NameInWindows, snapshot, EventLogEntryType.Information, 800);
+            }
             catch (Exception ex)
             {
                 try { EventLog.WriteEntry(NameInWindows, ex.Message, EventLogEntryType.Error, 801); }
