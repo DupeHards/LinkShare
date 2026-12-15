@@ -88,7 +88,7 @@ try {
     } else {
         $result=Invoke-CimMethod -ClassName Win32_Service -MethodName Create -Arguments @{
             Name=$name;DisplayName='LinkShare Agent';PathName=$path;StartMode='Automatic'
-            StartName='NT AUTHORITY\LocalService';ServiceType=[uint32]16;ErrorControl=[uint32]1
+            StartName='NT AUTHORITY\LocalService';ServiceType=[byte]16;ErrorControl=[byte]1
         }
         if ($result.ReturnValue) { throw "SCM $($result.ReturnValue)" }
     }
