@@ -55,7 +55,7 @@
    <DockPanel>
     <StackPanel DockPanel.Dock="Top">
      <TextBlock FontSize="26" FontWeight="SemiBold" Margin="8,0,0,4"><Run Foreground="#64E5CB">◈ </Run>LinkShare</TextBlock>
-     <TextBlock Text="ADMINISTRATION   /   1.0 RC1" FontSize="11" Foreground="#91A7CA" Margin="10,0,0,12"/>
+     <TextBlock Text="ADMINISTRATION   /   1.0.1" FontSize="11" Foreground="#91A7CA" Margin="10,0,0,12"/>
      <Button Content="Client" x:Name="ActiveClient" Click="ManageClients" HorizontalAlignment="Stretch" Margin="0,0,0,8"/>
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom">
@@ -108,7 +108,7 @@
      <StackPanel>
       <Border Background="#1A2438" Padding="20" CornerRadius="12">
        <StackPanel>
-        <TextBlock FontSize="20" FontWeight="SemiBold" Text="LinkShare 1.0.0-rc.1  ·  Windows x64"/>
+        <TextBlock FontSize="20" FontWeight="SemiBold" Text="LinkShare 1.0.1  ·  Windows x64"/>
         <TextBlock Text="{DynamicResource UpdateInfo}" Foreground="#F6CB80" TextWrapping="Wrap" Margin="0,10,0,15"/>
         <Button HorizontalAlignment="Left" Background="#3159BF" Content="{DynamicResource OpenReleases}" Click="OpenReleases"/>
        </StackPanel>
@@ -388,6 +388,7 @@
      <StackPanel DockPanel.Dock="Top">
       <DockPanel>
        <Button DockPanel.Dock="Right" x:Name="Toggle" Click="ToggleNetwork" Background="#3159BF" Content="{DynamicResource UiEnablenetworking}"/>
+       <Button DockPanel.Dock="Right" x:Name="CopyIdentity" Content="{DynamicResource CopyIdentityText}" IsEnabled="False" Click="CopyCode" Margin="0,0,8,0"/>
        <StackPanel>
         <TextBlock Text="{DynamicResource UiMyidentity}" Foreground="#64E5CB"/>
         <TextBox x:Name="MyCode" IsReadOnly="True" Text="{DynamicResource UiNetworkingdisabled}" FontFamily="Consolas" BorderThickness="0"/>
@@ -398,22 +399,46 @@
        <StackPanel>
         <TextBlock Text="{DynamicResource UiSelectacomputerorenteritsIPorDNSnameExchangecodesoveratrustedchannelandconfirmonbothcomputers}" TextWrapping="Wrap"/>
         <DockPanel Margin="0,10,0,0">
-         <Button DockPanel.Dock="Right" Content="{DynamicResource UiPair}" Click="Pair" VerticalAlignment="Bottom"/>
-         <StackPanel DockPanel.Dock="Left" Width="175"><TextBlock Text="{DynamicResource UiIPorDNS}"/><TextBox x:Name="Address"/></StackPanel>
-         <StackPanel><TextBlock Text="{DynamicResource UiRemotecomputercode}"/><TextBox x:Name="RemoteCode" FontFamily="Consolas"/></StackPanel>
+         <Button DockPanel.Dock="Right" Content="{DynamicResource NewPair}" Click="ClearPair" VerticalAlignment="Bottom"/>
+         <Button DockPanel.Dock="Right" x:Name="PairButton" IsEnabled="False" Content="{DynamicResource UiPair}" Click="Pair" Background="#3159BF" VerticalAlignment="Bottom"/>
+         <StackPanel DockPanel.Dock="Left" Width="175"><TextBlock Text="{DynamicResource UiIPorDNS}"/><TextBox x:Name="Address" TextChanged="PairEdited"/></StackPanel>
+         <StackPanel><TextBlock Text="{DynamicResource UiRemotecomputercode}"/><TextBox x:Name="RemoteCode" TextChanged="PairEdited" FontFamily="Consolas"/></StackPanel>
         </DockPanel>
+        <TextBlock x:Name="PairNote" TextWrapping="Wrap" Foreground="#8EF1DB" Margin="0,8,0,0" MinHeight="40"/>
        </StackPanel>
       </Border>
      </StackPanel>
      <DockPanel DockPanel.Dock="Bottom">
-      <Button DockPanel.Dock="Right" Click="Revoke" Content="{DynamicResource UiRevokeselected}"/>
+      <Button DockPanel.Dock="Right" x:Name="RevokeButton" IsEnabled="False" Click="Revoke" Content="{DynamicResource UiRevokeselected}"/>
       <TextBlock Text="{DynamicResource UiLocaldiscoveryevery5seconds}" Foreground="#A5B9DA" VerticalAlignment="Center"/>
      </DockPanel>
      <ListView x:Name="Nodes" SelectionMode="Single" SelectionChanged="SelectPeer">
+      <ListView.ItemContainerStyle>
+       <Style TargetType="ListViewItem">
+        <Setter Property="Foreground" Value="#F3F6FF"/>
+        <Setter Property="Background" Value="#192339"/>
+        <Setter Property="Template">
+         <Setter.Value>
+          <ControlTemplate TargetType="ListViewItem">
+           <Border Background="{TemplateBinding Background}" Padding="0,8">
+            <GridViewRowPresenter Content="{TemplateBinding Content}" Columns="{Binding View.Columns, RelativeSource={RelativeSource AncestorType=ListView}}"/>
+           </Border>
+           <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#253B5B"/></Trigger>
+            <Trigger Property="IsSelected" Value="True">
+             <Setter Property="Background" Value="#2852A8"/>
+             <Setter Property="Foreground" Value="White"/>
+            </Trigger>
+           </ControlTemplate.Triggers>
+          </ControlTemplate>
+         </Setter.Value>
+        </Setter>
+       </Style>
+      </ListView.ItemContainerStyle>
       <ListView.View><GridView>
        <GridViewColumn Header="{DynamicResource UiAddress}" Width="215" DisplayMemberBinding="{Binding Address}"/>
        <GridViewColumn Header="{DynamicResource UiStatus}" Width="235" DisplayMemberBinding="{Binding State}"/>
-       <GridViewColumn Header="{DynamicResource UiIdentity}" Width="150" DisplayMemberBinding="{Binding ShortCode}"/>
+       <GridViewColumn Header="{DynamicResource UiIdentity}" Width="205" DisplayMemberBinding="{Binding ShortCode}"/>
       </GridView></ListView.View>
      </ListView>
     </DockPanel>

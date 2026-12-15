@@ -1,5 +1,5 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-  <Package Name="LinkShare" Manufacturer="DupeHards" Version="1.0.0" Language="1033"
+  <Package Name="LinkShare" Manufacturer="DupeHards" Version="1.0.1" Language="1033"
            UpgradeCode="7C9B443B-F34E-4436-83E2-E2FCF987CECC" Scope="perMachine" InstallerVersion="500">
     <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="Une version plus récente est installée. A newer version is installed."/>
     <MediaTemplate EmbedCab="yes"/>

@@ -1,4 +1,4 @@
-# LinkShare 1.0 RC1 user guide
+# LinkShare 1.0.1 user guide
 
 [Français](LISEZMOI.md)
 
@@ -6,14 +6,14 @@ Run LinkShare.exe from the extracted folder on Windows x64 with the .NET 10 Desk
 
 Share administration, permission levels, pending batches and confirmations appear in the main window. Windows file pickers and system messages follow your system settings.
 
-## Install or update 1.0 RC1
+## Install or update 1.0.1
 
-This Windows x64 prerelease is **unsigned**. Use only files from the [GitHub release](https://github.com/DupeHards/LinkShare/releases/tag/v1.0.0-rc.1) and follow your organization's security policies. Keep Windows protections enabled.
+This Windows x64 prerelease is **unsigned**. Use only files from the [GitHub release](https://github.com/DupeHards/LinkShare/releases/tag/v1.0.1) and follow your organization's security policies. Keep Windows protections enabled.
 
 1. Install .NET Desktop Runtime 10 x64. Close LinkShare and back up %LOCALAPPDATA%\LinkShare. For the optional server, stop the process and back up its configuration, keys and data folder separately.
 2. Choose **one format**. The EXE installs for the machine with a Start menu shortcut. The MSI deploys the same files for managed installation. For portable use, extract the complete ZIP into a new folder and run LinkShare.exe. Neither installer activates the service or server.
-3. For unattended installation run `msiexec.exe /i LinkShare-1.0.0-rc.1-win-x64.msi /qn /norestart` or `LinkShare-1.0.0-rc.1-win-x64.exe /quiet /norestart` as administrator. Use the same format for upgrades. Remove through Windows Installed apps. User profiles and the separately deployed service remain available.
-4. Open GitHub under **Updates** and download the package and SHA256SUMS.txt. Paste the 64 characters from the matching line, then select **Verify file**. Do not install on mismatch. Before first use, you can also run `Get-FileHash .\LinkShare-1.0.0-rc.1-win-x64.exe` in PowerShell. This detects content differences without authenticating the publisher.
+3. For unattended installation run `msiexec.exe /i LinkShare-1.0.1-win-x64.msi /qn /norestart` or `LinkShare-1.0.1-win-x64.exe /quiet /norestart` as administrator. Use the same format for upgrades. Remove through Windows Installed apps. User profiles and the separately deployed service remain available.
+4. Open GitHub under **Updates** and download the package and SHA256SUMS.txt. Paste the 64 characters from the matching line, then select **Verify file**. Do not install on mismatch. Before first use, you can also run `Get-FileHash .\LinkShare-1.0.1-win-x64.exe` in PowerShell. This detects content differences without authenticating the publisher.
 5. To roll back, remove this prerelease, reinstall the earlier version and restore its profile backup. Disable Explorer integration before moving the program and enable it again afterwards.
 
 During an SMB copy, **Cancel copy** stops the current operation and keeps previously completed files. Incomplete temporary files are removed.
@@ -83,7 +83,7 @@ Profiles separate data within LinkShare. Anyone using the same Windows account c
 
 ## Deploy network drives
 
-1. Run LinkShare 1.0 RC1 in each user's normal Windows session. Drives mapped in an elevated session may be invisible in regular Explorer. For remote deployment, enable networking and pair the computers. Local mapping works with LinkShare networking disabled.
+1. Run LinkShare 1.0.1 in each user's normal Windows session. Drives mapped in an elevated session may be invisible in regular Explorer. For remote deployment, enable networking and pair the computers. Local mapping works with LinkShare networking disabled.
 2. Open **Network drives** and enter a path such as `\\server\team`, or copy one from Local shares. Each target must be able to reach the SMB server with its own share and NTFS permissions. LinkShare does not send passwords.
 3. Pick D through Z or leave the letter blank. Automatic assignment reuses the same mapping or searches from Z down to D on each target. Select **Reconnect at sign-in** to save the mapping in the Windows profile.
 4. Select this computer or multiple paired computers, click **Map drive** and check the inline confirmation. Each remote user approves the share and letter before any change. Check each result. Conflicts preserve existing drives. Disconnect and remap to change persistence.
@@ -114,7 +114,7 @@ The per-computer queue and results are stored in %LOCALAPPDATA%\LinkShare\drives
 
 ## Send files and folders directly
 
-1. Use version 1.0 RC1 on both computers and pair them as described below.
+1. Use version 1.0.1 on both computers and pair them as described below.
 2. In **Direct transfer**, drop items onto the blue area or use **Files** and **Folder**. Folders include hidden files.
 3. Select paired recipients and click **Send**. LinkShare calculates SHA-256 hashes and sends relative paths, sizes and hashes before approval.
 4. Each recipient has 170 seconds to accept and choose a destination. Refusing does not affect other recipients. Each computer handles one incoming batch at a time.
@@ -125,9 +125,9 @@ Each batch supports 10,000 entries, 64 levels and 4 MiB of metadata. Links, junc
 ## Pair computers
 
 1. Open **Network → Enable networking** on both machines. Networking starts disabled. Enable it only on trusted networks. Only one listener can run per computer.
-2. On the same IPv4 network select a discovered row. Across a VPN or router, enter a reachable IP address or DNS name manually.
-3. Compare screens or use a trusted channel. On A enter the 32 characters shown in **My identity** on B and click **Pair**. Repeat in reverse. Discovery alone does not establish identity.
-4. Wait for **Online · TLS**. To revoke trust, select the computer and click **Revoke selected**. Authenticated presence should disappear on both sides, although discovery can still list it.
+2. Select the row on A to populate the address and code for B. For manual pairing enter the DNS name or IP and the 32 characters shown under **My identity** on B. Use **Copy my code** to share the value.
+3. Compare all 32 characters on B before confirming **Pair**. Repeat on B for A. Discovery alone does not establish identity.
+4. For a saved entry choose **Test**. Only **Online · TLS** confirms connectivity. If TCP is refused, check the address and enable networking on B. If TLS remains unconfirmed, check that each active profile has saved the other computer’s code. For a mismatch verify identities before revoking. **Clear** empties the form without revoking access.
 
 Discovery broadcasts a stable public fingerprint in clear text every five seconds on UDP 47826. This makes the instance recognizable. Entries expire after 16 seconds and usually stay within the subnet. Presence checks use TCP 47826 in both directions and TLS 1.2 or 1.3 with pinned certificates. Pairing grants no file permissions. Check addresses, codes, routes and firewall profiles if needed.
 

@@ -5,7 +5,7 @@ if ($SigningThumbprint -and $SigningThumbprint -notmatch '^[a-fA-F0-9]{40}$') { 
 $out=New-Item -ItemType Directory -Force artifacts/Release
 $build=New-Item -ItemType Directory -Force artifacts/SetupBuild
 $src=(Resolve-Path artifacts/LinkShare).Path
-$base=Join-Path $out.FullName 'LinkShare-1.0.0-rc.1-win-x64'
+$base=Join-Path $out.FullName 'LinkShare-1.0.1-win-x64'
 $msi="$base.msi"
 $exe="$base.exe"
 $env:DOTNET_ROLL_FORWARD='Major'

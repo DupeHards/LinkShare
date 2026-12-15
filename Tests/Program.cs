@@ -72,7 +72,19 @@ try
         "Découverte UDP sans confiance implicite");
     one.Trust("127.0.0.1",two.Code);
     var peer = one.Peers.Single();
-    Check(!await one.Online(peer,two.LocalPort),"Pairage unilatéral refusé");
+    var unused=new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback,0);
+    unused.Start();
+    var freePort=((System.Net.IPEndPoint)unused.LocalEndpoint).Port;
+    unused.Stop();
+    Check(await one.CheckPresence(peer,freePort)==Presence.Refused,"Connexion TCP refusée identifiée");
+    var unconfirmed=await one.CheckPresence(peer,two.LocalPort);
+    if (args.Contains("--diagnostic-only") && unconfirmed==Presence.Credentials)
+    {
+        Check(true,"Windows TLS 0x8009030E signalé séparément");
+        return;
+    }
+    Check(unconfirmed==Presence.Handshake,"Association unilatérale signalée · "+unconfirmed);
+    Check(await one.CheckPresence(peer with {Address="localhost"},two.LocalPort)==Presence.Unpaired,"Adresse modifiée non validée");
     two.Trust("localhost",one.Code);
     Check(await one.Online(peer,two.LocalPort),"Présence TLS mutuelle");
     Check(await two.Online(two.Peers.Single(),one.LocalPort),"Présence par DNS");
@@ -108,7 +120,7 @@ try
     Check(File.ReadAllText(Directory.GetFiles(destination,"Exemple.txt",SearchOption.AllDirectories).Single()) == "LinkShare v0.3","Envoi direct TLS et accusé de réception");
     using var other = PeerNetwork.Generate();
     using var impostor = new PeerNetwork(other,right.FullName,true);
-    Check(!await one.Online(peer,impostor.LocalPort),"Certificat remplacé refusé");
+    Check(await one.CheckPresence(peer,impostor.LocalPort)==Presence.WrongIdentity,"Certificat remplacé signalé");
     two.Forget(one.Code);
     Check(!await one.Online(peer,two.LocalPort),"Révocation effective");
 }

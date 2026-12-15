@@ -1,17 +1,17 @@
-# Utiliser LinkShare 1.0 RC1
+# Utiliser LinkShare 1.0.1
 
 [English user guide](LISEZMOI.en.md)
 
 Extraire tous les fichiers ensemble. Lancer LinkShare.exe sous Windows x64 avec le runtime .NET Desktop 10 installé.
 
-## Installer ou mettre à jour la préversion 1.0 RC1
+## Installer ou mettre à jour la préversion 1.0.1
 
-Cette préversion Windows x64 est **non signée**. Utiliser uniquement les fichiers de la [publication GitHub](https://github.com/DupeHards/LinkShare/releases/tag/v1.0.0-rc.1) et respecter les règles de sécurité du poste. Ne pas désactiver les protections Windows.
+Cette préversion Windows x64 est **non signée**. Utiliser uniquement les fichiers de la [publication GitHub](https://github.com/DupeHards/LinkShare/releases/tag/v1.0.1) et respecter les règles de sécurité du poste. Ne pas désactiver les protections Windows.
 
 1. Installer .NET Desktop Runtime 10 x64. Fermer LinkShare et sauvegarder %LOCALAPPDATA%\LinkShare. Pour le serveur facultatif, arrêter le processus et sauvegarder séparément sa configuration, ses clés et son dossier data.
 2. Choisir **un seul format**. L’EXE installe l’application pour la machine avec un raccourci dans Démarrer. Le MSI déploie les mêmes fichiers et convient au déploiement administré. Pour le ZIP portable, extraire tout le contenu dans un nouveau dossier et exécuter LinkShare.exe. Les installateurs ne démarrent ni le service ni le serveur.
-3. Pour une installation silencieuse, exécuter en administrateur `msiexec.exe /i LinkShare-1.0.0-rc.1-win-x64.msi /qn /norestart` ou `LinkShare-1.0.0-rc.1-win-x64.exe /quiet /norestart`. Conserver le même format pour les mises à jour. Pour retirer l’application, utiliser Applications installées dans Windows. Les profils et le service déployé séparément sont conservés.
-4. Dans **Mises à jour**, ouvrir GitHub puis télécharger le paquet et SHA256SUMS.txt. Coller les 64 caractères de la ligne du bon fichier, puis cliquer sur **Vérifier le fichier**. En cas d’écart, ne pas installer. Avant le premier lancement, utiliser aussi `Get-FileHash .\LinkShare-1.0.0-rc.1-win-x64.exe` dans PowerShell. Le contrôle détecte une différence de contenu sans authentifier l’éditeur.
+3. Pour une installation silencieuse, exécuter en administrateur `msiexec.exe /i LinkShare-1.0.1-win-x64.msi /qn /norestart` ou `LinkShare-1.0.1-win-x64.exe /quiet /norestart`. Conserver le même format pour les mises à jour. Pour retirer l’application, utiliser Applications installées dans Windows. Les profils et le service déployé séparément sont conservés.
+4. Dans **Mises à jour**, ouvrir GitHub puis télécharger le paquet et SHA256SUMS.txt. Coller les 64 caractères de la ligne du bon fichier, puis cliquer sur **Vérifier le fichier**. En cas d’écart, ne pas installer. Avant le premier lancement, utiliser aussi `Get-FileHash .\LinkShare-1.0.1-win-x64.exe` dans PowerShell. Le contrôle détecte une différence de contenu sans authentifier l’éditeur.
 5. Pour revenir en arrière, retirer la préversion puis réinstaller la version précédente et restaurer la copie du profil correspondant. Si l’intégration Explorateur est activée, la retirer avant de déplacer le programme et la réactiver ensuite.
 
 Pendant une copie SMB, **Annuler la copie** interrompt la tâche en cours et conserve les fichiers déjà terminés. Les fichiers temporaires incomplets sont retirés.
@@ -87,7 +87,7 @@ Les partages, les niveaux d’autorisation, la file d’attente et les confirmat
 
 ## Déployer des lecteurs réseau
 
-1. Utiliser LinkShare 1.0 RC1 dans la session Windows habituelle de chaque utilisateur. Un lecteur monté dans une session élevée peut être invisible dans l’Explorateur standard. Pour un déploiement distant, activer Réseau et associer les postes. Pour ce PC seul, le réseau LinkShare peut rester désactivé.
+1. Utiliser LinkShare 1.0.1 dans la session Windows habituelle de chaque utilisateur. Un lecteur monté dans une session élevée peut être invisible dans l’Explorateur standard. Pour un déploiement distant, activer Réseau et associer les postes. Pour ce PC seul, le réseau LinkShare peut rester désactivé.
 2. Dans **Lecteurs réseau**, saisir un chemin comme `\\serveur\equipe` ou le copier depuis Partages locaux. Chaque destination doit pouvoir joindre le serveur et disposer des droits SMB et NTFS nécessaires. Aucun mot de passe n’est transmis par LinkShare.
 3. Choisir une lettre de D à Z ou laisser le champ vide. L’attribution automatique réutilise le même montage ou cherche une lettre libre de Z à D sur chaque cible. Cocher **Reconnecter à l’ouverture de session** pour mémoriser le lecteur dans le profil Windows.
 4. Sélectionner ce PC ou plusieurs postes associés, puis **Monter**. Vérifier la liste dans la barre de confirmation. Chaque utilisateur distant valide le partage et la lettre avant modification. Les résultats s’affichent par poste. Un conflit laisse le lecteur existant intact. Pour changer la persistance, déconnecter puis remonter.
@@ -108,7 +108,7 @@ La file par poste et les résultats sont conservés dans %LOCALAPPDATA%\LinkShar
 
 ## Piloter les transferts directs
 
-Installer la v1.0 RC1 sur chaque poste. Les associations existantes restent dans le profil Local. La copie SMB conserve son fonctionnement propre.
+Installer la v1.0.1 sur chaque poste. Les associations existantes restent dans le profil Local. La copie SMB conserve son fonctionnement propre.
 
 - **File** — Pendant un envoi, préparer une autre sélection et cliquer sur Ajouter à la file. Le compteur affiche les prochains lots. Les lots partent dans leur ordre d'ajout, avec quatre destinataires simultanés par lot. La file reste en mémoire pendant la session.
 - **Pause** — Suspendre les données sortantes et les lots suivants. Reprendre conserve la session TLS. Les demandes d'accord, la préparation et la vérification finale continuent.
@@ -120,7 +120,7 @@ Installer la v1.0 RC1 sur chaque poste. Les associations existantes restent dans
 
 ## Envoyer directement des fichiers et des dossiers
 
-1. Utiliser la v1.0 RC1 sur chaque PC et associer les postes dans Réseau comme décrit ci-dessous.
+1. Utiliser la v1.0.1 sur chaque PC et associer les postes dans Réseau comme décrit ci-dessous.
 2. Dans Envoi direct, déposer la sélection dans la zone bleue ou utiliser les boutons Fichiers et Dossier. Tout le contenu des dossiers est inclus, y compris les fichiers cachés.
 3. Cocher un ou plusieurs postes associés et cliquer sur Envoyer. LinkShare calcule les empreintes SHA-256, puis propose la sélection à chaque poste. Les chemins relatifs, tailles et empreintes sont communiqués au poste associé avant acceptation.
 4. Chaque destinataire dispose de 170 secondes pour accepter et choisir un dossier. Refuser ou annuler ne bloque pas les autres postes. Un seul envoi entrant est traité à la fois sur chaque PC.
@@ -131,9 +131,9 @@ Les lots sont limités à 10 000 éléments, 64 niveaux et 4 Mio de métadonnée
 ## Associer deux postes
 
 1. Sur les deux postes, ouvrir Réseau puis Activer le réseau. Le réseau reste désactivé à chaque lancement. N'activer que sur un réseau de confiance. Une seule instance par PC peut écouter.
-2. Sur le même réseau IPv4, attendre une annonce puis sélectionner la ligne pour renseigner l'adresse. Sur un VPN ou un réseau routé, renseigner directement l'IP ou le nom DNS joignable depuis l'autre côté.
-3. Comparer les écrans ou utiliser un canal de confiance. Sur A, saisir les 32 caractères affichés dans Mon identité sur B. Cliquer sur Associer. Faire l'inverse sur B. Ne jamais se fier à une annonce pour authentifier un poste.
-4. Attendre la mention En ligne · TLS. Pour tester la révocation, sélectionner un poste associé, cliquer sur Révoquer et vérifier que la présence authentifiée disparaît aussi sur l'autre écran. La ligne peut rester détectée.
+2. Sélectionner la ligne sur A. L’adresse et le code du poste B sont renseignés. En saisie manuelle, entrer le DNS ou l’IP puis les 32 caractères affichés dans **Mon identité** sur B. **Copier mon code** facilite l’échange.
+3. Vérifier les 32 caractères sur B avant de confirmer **Associer**. Refaire la manipulation sur B pour intégrer A. Une annonce seule ne prouve pas l’identité du poste.
+4. Si la ligne est déjà enregistrée, cliquer sur **Tester**. Seul **En ligne · TLS** confirme la connexion. Si TCP est refusé, vérifier l’adresse et l’activation du réseau sur B. Si TLS reste non confirmé, vérifier que les deux codes sont enregistrés dans les profils actifs. En cas de code différent, vérifier les identités avant de révoquer. **Effacer** vide la saisie sans révoquer le poste.
 
 La découverte diffuse une empreinte publique stable en clair toutes les cinq secondes sur UDP 47826. Le réseau peut ainsi reconnaître cette instance. Les annonces expirent après 16 secondes. Le contrôle de présence utilise TCP 47826 dans les deux sens, TLS 1.2 ou 1.3 et deux certificats dont les empreintes sont vérifiées. Il ne donne aucun droit sur les fichiers. En cas d'échec, vérifier l'adresse, les codes, les routes et les règles de pare-feu des profils concernés. La découverte ne traverse généralement pas les routeurs.
 

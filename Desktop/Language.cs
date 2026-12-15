@@ -132,7 +132,9 @@ public partial class MainWindow
         labels["UiMyidentity"] = Ui.Pick("Mon identité", "My identity");
         labels["UiNetworkingdisabled"] = Ui.Pick("Réseau désactivé", "Networking disabled");
         labels["UiEnablenetworkingonbothcomputerstodiscoverthem"] = Ui.Pick("Activez le réseau sur les deux postes pour les découvrir.", "Enable networking on both computers to discover them.");
-        labels["UiSelectacomputerorenteritsIPorDNSnameExchangecodesoveratrustedchannelandconfirmonbothcomputers"] = Ui.Pick("Sélectionnez un poste ou indiquez son IP ou DNS. Échangez vos codes sur un canal de confiance et validez sur chaque poste.", "Select a computer or enter its IP or DNS name. Exchange codes over a trusted channel and confirm on both computers.");
+        labels["UiSelectacomputerorenteritsIPorDNSnameExchangecodesoveratrustedchannelandconfirmonbothcomputers"] = Ui.Pick("Sélectionnez le poste, comparez son code et confirmez sur les deux PC. Sans détection, saisissez son IP ou DNS et son code.", "Select the computer, compare its code and confirm on both PCs. If not discovered, enter its IP or DNS and code.");
+        labels["CopyIdentityText"] = Ui.Pick("Copier mon code","Copy my code");
+        labels["NewPair"] = Ui.Pick("Effacer","Clear");
         labels["UiPair"] = Ui.Pick("Associer", "Pair");
         labels["UiIPorDNS"] = Ui.Pick("IP ou DNS", "IP or DNS");
         labels["UiRemotecomputercode"] = Ui.Pick("Code du poste distant", "Remote computer code");
@@ -204,6 +206,8 @@ public partial class MainWindow
             MyCode.Text = Ui.Pick("Réseau désactivé","Networking disabled");
             NetworkState.SetResourceReference(TextBlock.TextProperty,"UiEnablenetworkingonbothcomputerstodiscoverthem");
         }
+        else RenderPeers(network,true);
+        UpdatePairAction();
         PauseButton.Content = network?.Traffic.Paused == true ? Ui.Pick("Reprendre","Resume") : "Pause";
         SendButton.Content = sending ? Ui.Pick("Ajouter à la file","Add to queue") : Ui.Pick("Envoyer","Send");
         Pending.Content = Ui.Pick($"{backlog.Count} en attente",$"{backlog.Count} queued");

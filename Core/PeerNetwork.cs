@@ -12,6 +12,8 @@ namespace LinkShare.Core;
 
 public record Peer(string Address, string Code);
 
+public enum Presence { Checking, Online, Unpaired, Dns, Refused, Timeout, Unreachable, WrongIdentity, Expired, Credentials, Handshake, Protocol }
+
 public sealed partial class PeerNetwork : IDisposable
 {
     public const int Port = 47826;
@@ -71,7 +73,7 @@ public sealed partial class PeerNetwork : IDisposable
     public static string Normalize(string code) =>
         code.Replace("-", "").Replace(" ", "").Trim().ToUpperInvariant();
 
-    public void Trust(string address, string code)
+    public Peer ValidatePair(string address, string code)
     {
         address = address.Trim();
         code = Normalize(code);
@@ -79,6 +81,14 @@ public sealed partial class PeerNetwork : IDisposable
             throw new ArgumentException(Ui.Pick("Indiquez une adresse IP ou un nom DNS valide.", "Enter a valid IP address or DNS name."));
         if (code.Length != 32 || !code.All(Uri.IsHexDigit) || code == Code)
             throw new ArgumentException(Ui.Pick("Saisissez les 32 caractères du code de l’autre poste.", "Enter the 32 characters shown on the other computer."));
+        return new(address,code);
+    }
+
+    public void Trust(string address, string code)
+    {
+        var peer=ValidatePair(address,code);
+        address=peer.Address;
+        code=peer.Code;
         lock (gate)
         {
             if (peers.Values.Any(p => p.Code != code && string.Equals(p.Address,address,StringComparison.OrdinalIgnoreCase)))
@@ -298,25 +308,58 @@ public sealed partial class PeerNetwork : IDisposable
         EnabledSslProtocols = Protocols, AllowTlsResume = false, AllowRenegotiation = false
     };
 
-    public async Task<bool> Online(Peer peer, int port = Port)
+    public async Task<bool> Online(Peer peer, int port = Port) =>
+        await CheckPresence(peer,port)==Presence.Online;
+
+    public async Task<Presence> CheckPresence(Peer peer,int port=Port)
     {
-        if (!peers.TryGetValue(peer.Code,out var saved) || saved != peer) return false;
-        using var limit = CancellationTokenSource.CreateLinkedTokenSource(stop.Token);
+        bool Stored() => peers.TryGetValue(peer.Code,out var p) && p==peer;
+        if (!Stored()) return Presence.Unpaired;
+        if (certificate.NotBefore>DateTime.Now || certificate.NotAfter<=DateTime.Now) return Presence.Expired;
+        using var limit=CancellationTokenSource.CreateLinkedTokenSource(stop.Token);
         limit.CancelAfter(5000);
-        using var client = new TcpClient();
+        bool connected=false;
+        Presence? rejected=null;
         try
         {
+            using var client=new TcpClient();
             await client.ConnectAsync(peer.Address,port,limit.Token);
-            using var tls = new SslStream(client.GetStream(),false,(_,c,_,_) => Valid(c,peer.Code),
-                (_,_,_,_,_) => certificate);
+            connected=true;
+            using var tls=new SslStream(client.GetStream(),false,(_,c,_,_)=>{
+                if (c is X509Certificate2 cert)
+                {
+                    if (Id(cert)!=peer.Code) rejected=Presence.WrongIdentity;
+                    else if (cert.NotBefore>DateTime.Now || cert.NotAfter<=DateTime.Now) rejected=Presence.Expired;
+                }
+                return rejected==null && Stored() && Valid(c,peer.Code);
+            },(_,_,_,_,_)=>certificate);
             await tls.AuthenticateAsClientAsync(ClientOptions(peer),limit.Token);
             await tls.WriteAsync("LS2-PING"u8.ToArray(),limit.Token);
-            var reply = new byte[8];
+            var reply=new byte[8];
             await tls.ReadExactlyAsync(reply,limit.Token);
-            return reply.AsSpan().SequenceEqual("LS2-PONG"u8) && Valid(tls.RemoteCertificate,peer.Code);
+            if (!Stored()) return Presence.Unpaired;
+            if (!reply.AsSpan().SequenceEqual("LS2-PONG"u8)) return Presence.Protocol;
+            return Valid(tls.RemoteCertificate,peer.Code) ? Presence.Online : Presence.Handshake;
         }
         catch (Exception e) when (e is IOException or SocketException or AuthenticationException
-            or OperationCanceledException or ObjectDisposedException or System.ComponentModel.Win32Exception) { Console.Error.WriteLine(e.Message); return false; }
+            or OperationCanceledException or ObjectDisposedException or System.ComponentModel.Win32Exception)
+        {
+            if (!Stored() || stop.IsCancellationRequested) return Presence.Unpaired;
+            if (rejected.HasValue) return rejected.Value;
+            if (limit.IsCancellationRequested) return Presence.Timeout;
+            if (connected)
+            {
+                if (e.GetBaseException() is System.ComponentModel.Win32Exception win &&
+                    win.NativeErrorCode==unchecked((int)0x8009030E)) return Presence.Credentials;
+                return Presence.Handshake;
+            }
+            return (e as SocketException)?.SocketErrorCode switch {
+                SocketError.HostNotFound or SocketError.NoData or SocketError.TryAgain => Presence.Dns,
+                SocketError.ConnectionRefused => Presence.Refused,
+                SocketError.TimedOut => Presence.Timeout,
+                _ => Presence.Unreachable
+            };
+        }
     }
 
     public void Dispose()

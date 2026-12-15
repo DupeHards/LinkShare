@@ -60,6 +60,31 @@ public partial class MainWindow : Window
                     content.Measure(size);
                     content.Arrange(new Rect(size));
                     content.UpdateLayout();
+                    if (i==4)
+                    {
+                        var row=new Row("192.0.2.3","0123456789ABCDEF0123456789ABCDEF",Presence.Handshake,true);
+                        window.PairPanel.IsEnabled=true;
+                        window.DisplayRows([row]);
+                        window.Nodes.SelectedIndex=0;
+                        content.UpdateLayout();
+                        if (window.Address.Text!=row.Address || window.RemoteCode.Text!=row.Code ||
+                            (string)window.PairButton.Content!=Ui.Pick("Tester","Test") ||
+                            window.Nodes.ActualHeight<75 || !window.RevokeButton.IsEnabled)
+                            throw new Exception("Saved peer selection");
+                        window.RemoteCode.Text="1234";
+                        window.DisplayRows([row with {Result=Presence.Online}]);
+                        if (window.RemoteCode.Text!="1234" || window.RevokeButton.IsEnabled)
+                            throw new Exception("Refresh overwrote edits");
+                        window.ClearPair(window,new RoutedEventArgs());
+                        window.DisplayRows([row with {Trusted=false,Result=Presence.Unpaired}]);
+                        window.Nodes.SelectedIndex=0;
+                        if (window.Address.Text!=row.Address || window.RemoteCode.Text!=row.Code ||
+                            (string)window.PairButton.Content!=Ui.Pick("Associer","Pair") || window.RevokeButton.IsEnabled)
+                            throw new Exception("Discovered peer selection");
+                        window.ClearPair(window,new RoutedEventArgs());
+                        window.DisplayRows([]);
+                        window.PairPanel.IsEnabled=false;
+                    }
                     if (i==10 && (window.Updates.Visibility!=Visibility.Visible || (string)window.VerifyButton.Content!=Ui.Pick("Vérifier le fichier","Verify file")))
                         throw new Exception("Updates localization");
                     if (i == 9 && (window.Center.Visibility != Visibility.Visible || (string)window.ConnectCenter.Content != Ui.Pick("Actualiser","Refresh")))
@@ -136,7 +161,7 @@ public partial class MainWindow : Window
         foreach (var view in views) view.Visibility = view == views[i] ? Visibility.Visible : Visibility.Collapsed;
         TitleLabel.Text = pages[i];
         ContextLabel.Text = i switch {
-            10 => "LINKSHARE   /   1.0.0-rc.1",
+            10 => "LINKSHARE   /   1.0.1",
             9 => "HTTPS   /   "+clients.Active.Name,
             8 => "LINKSHARE AGENT   /   "+clients.Active.Name,
             7 => Ui.Pick("DÉPLOIEMENT SMB   /   SESSION WINDOWS","SMB DEPLOYMENT   /   WINDOWS SESSION"),

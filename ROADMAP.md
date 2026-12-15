@@ -25,6 +25,10 @@ La v0.7 sépare les inventaires, associations et historiques par client. Elle pe
 
 La préversion non signée fournit trois formats x64, un contrôle SHA-256 manuel et deux guides. Le workflow teste les copies, le transport TLS, les rôles, la restauration, le service, le cycle SMB et les installateurs. Avant la version stable, signer avec un certificat éditeur, valider les mises à niveau, les politiques de domaine et les performances entre machines physiques, puis documenter les systèmes testés.
 
+## Préversion 1.0.1
+
+La version 1.0.1 intègre le correctif d’association testé sur deux postes. La sélection reste lisible et les contrôles distinguent les erreurs DNS, TCP et TLS. L’EXE et le MSI conservent leurs identifiants de mise à niveau. La signature éditeur reste à réaliser.
+
 ## Cibles et architecture
 
 Tester Windows 10 et 11 x64 et Windows Server avec interface graphique. Documenter les éditions et versions effectivement validées avant diffusion. Le fonctionnement local doit rester possible sans serveur central.
