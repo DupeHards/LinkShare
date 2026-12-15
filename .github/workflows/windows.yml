@@ -25,6 +25,10 @@ jobs:
         if: runner.environment == 'github-hosted'
         shell: pwsh
         run: dotnet Tests/bin/Release/net10.0-windows/LinkShare.Tests.dll --smb-lab
+      - name: Agent lifecycle on disposable Windows runner
+        if: runner.environment == 'github-hosted'
+        shell: powershell
+        run: ./Tests/AgentLab.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: LinkShare-Windows-x64

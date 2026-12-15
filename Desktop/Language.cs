@@ -37,6 +37,15 @@ public partial class MainWindow
     static void SetLabels()
     {
         var labels = Application.Current.Resources;
+        labels["AgentTarget"] = Ui.Pick("Poste du client actif · nom DNS ou IPv4 de l’inventaire, vide pour ce PC","Active client computer · inventory DNS name or IPv4, blank for this PC");
+        labels["AgentState"] = Ui.Pick("État","Status");
+        labels["AgentStartText"] = Ui.Pick("Démarrer","Start");
+        labels["AgentStop"] = Ui.Pick("Arrêter","Stop");
+        labels["AgentRequest"] = Ui.Pick("Lancer un diagnostic","Run diagnostics");
+        labels["AgentRead"] = Ui.Pick("Dernier rapport","Latest report");
+        labels["AgentDeploy"] = Ui.Pick("Installation et mises à jour par GPO","Installation and updates via GPO");
+        labels["AgentGuide"] = Ui.Pick("1. Installer .NET Desktop 10 x64 et extraire le paquet dans un emplacement protégé.\n2. Affecter Deploy.ps1 au démarrage de l’ordinateur avec l’empreinte du manifeste indiquée dans SHA256.txt.\n3. Au prochain démarrage, vérifier ici le mode automatique et le dernier rapport. Voir LISEZMOI.md.","1. Install .NET Desktop 10 x64 and extract the package to a protected location.\n2. Assign Deploy.ps1 at computer startup with the manifest hash from SHA256.txt.\n3. After the next boot, check automatic startup and the latest report here. See LISEZMOI.en.md.");
+        labels["AgentScope"] = Ui.Pick("Droits Windows requis. Le service fonctionne sans session et écrit un diagnostic toutes les 15 minutes. Les lecteurs et transferts interactifs restent dans la session utilisateur.","Windows permissions required. The service runs without sign-in and logs diagnostics every 15 minutes. Mapped drives and interactive transfers remain in the user session.");
         labels["Assets"] = Ui.Pick("Équipements","Equipment");
         labels["AssetAddress"] = Ui.Pick("DNS, IP ou partage SMB","DNS, IP or SMB share");
         labels["AssetType"] = Ui.Pick("Type · PC, NAS, serveur…","Type · PC, NAS, server…");

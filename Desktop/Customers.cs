@@ -168,6 +168,8 @@ public partial class MainWindow
         StopNetwork();
         identity?.Dispose(); identity=null;
         networkFolder=folder;
+        AgentHost.Clear();
+        AgentResult.Text="";
         history=nextHistory;
         driveQueue=nextQueue;
         Shares.SetFolder(folder);

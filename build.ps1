@@ -9,5 +9,5 @@ try {
     if ($LASTEXITCODE) { throw 'Echec du test WPF' }
     dotnet publish Desktop/LinkShare.csproj -c Release --no-build -o artifacts/LinkShare
     if ($LASTEXITCODE) { throw 'Publication impossible' }
-    Copy-Item -Path LISEZMOI.md,LISEZMOI.en.md -Destination artifacts/LinkShare -ErrorAction Stop
+    & ./Package.ps1
 } finally { Pop-Location }

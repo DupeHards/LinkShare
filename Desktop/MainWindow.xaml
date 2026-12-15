@@ -55,7 +55,7 @@
    <DockPanel>
     <StackPanel DockPanel.Dock="Top">
      <TextBlock FontSize="26" FontWeight="SemiBold" Margin="8,0,0,4"><Run Foreground="#64E5CB">◈ </Run>LinkShare</TextBlock>
-     <TextBlock Text="ADMINISTRATION   /   0.7" FontSize="11" Foreground="#91A7CA" Margin="10,0,0,12"/>
+     <TextBlock Text="ADMINISTRATION   /   0.8" FontSize="11" Foreground="#91A7CA" Margin="10,0,0,12"/>
      <Button Content="Client" x:Name="ActiveClient" Click="ManageClients" HorizontalAlignment="Stretch" Margin="0,0,0,8"/>
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom">
@@ -86,7 +86,7 @@
     <ListBox x:Name="Nav" SelectionChanged="Navigate" Background="Transparent" BorderThickness="0" Foreground="White">
      <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem">
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
-       <Border x:Name="Tile" Background="Transparent" Padding="12,10" CornerRadius="8" Margin="0,2"><ContentPresenter/></Border>
+       <Border x:Name="Tile" Background="Transparent" Padding="12,7" CornerRadius="8" Margin="0,2"><ContentPresenter/></Border>
        <ControlTemplate.Triggers>
         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tile" Property="Background" Value="#23314D"/></Trigger>
         <Trigger Property="IsSelected" Value="True"><Setter TargetName="Tile" Property="Background" Value="#3159BF"/></Trigger>
@@ -103,6 +103,27 @@
    </StackPanel>
    <TextBlock DockPanel.Dock="Bottom" x:Name="Incoming" Foreground="#64E5CB" TextWrapping="Wrap" Margin="0,8,0,0"/>
    <Grid>
+    <ScrollViewer x:Name="ServiceView" VerticalScrollBarVisibility="Auto">
+     <StackPanel>
+      <Border Background="#1A2438" Padding="16" CornerRadius="12">
+       <StackPanel>
+        <TextBlock Text="{DynamicResource AgentTarget}" TextWrapping="Wrap"/>
+        <TextBox x:Name="AgentHost" MaxLength="253" Margin="0,8" TextChanged="ClearAgentResult"/>
+        <WrapPanel x:Name="ServiceActions">
+         <Button Content="{DynamicResource AgentState}" Tag="state" Click="ManageAgent" Background="#3159BF"/>
+         <Button x:Name="AgentStart" Content="{DynamicResource AgentStartText}" Tag="start" Click="ManageAgent"/>
+         <Button Content="{DynamicResource AgentStop}" Tag="stop" Click="ManageAgent"/>
+         <Button Content="{DynamicResource AgentRequest}" Tag="report" Click="ManageAgent"/>
+         <Button Content="{DynamicResource AgentRead}" Tag="read" Click="ManageAgent"/>
+        </WrapPanel>
+       </StackPanel>
+      </Border>
+      <TextBlock x:Name="AgentResult" TextWrapping="Wrap" Foreground="#64E5CB" Margin="0,14" MinHeight="52"/>
+      <TextBlock Text="{DynamicResource AgentDeploy}" FontSize="20" FontWeight="SemiBold"/>
+      <TextBlock Text="{DynamicResource AgentGuide}" TextWrapping="Wrap" Margin="0,10" LineHeight="24"/>
+      <TextBlock Text="{DynamicResource AgentScope}" TextWrapping="Wrap" Foreground="#B6C7E4"/>
+     </StackPanel>
+    </ScrollViewer>
     <Grid x:Name="Drives">
      <Grid.RowDefinitions>
       <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>

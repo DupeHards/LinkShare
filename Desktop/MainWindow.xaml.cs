@@ -11,7 +11,7 @@ public partial class MainWindow : Window
     readonly Clients clients;
     readonly string rootFolder;
     readonly ObservableCollection<string> queue = [];
-    string[] pages => [Ui.Pick("Équipements", "Equipment"), Ui.Pick("Clients et sites", "Clients and sites"), Ui.Pick("Partages locaux", "Local shares"), Ui.Pick("Copie SMB", "SMB copy"), Ui.Pick("Réseau", "Network"), Ui.Pick("Envoi direct", "Direct transfer"), Ui.Pick("Historique", "History"), Ui.Pick("Lecteurs réseau","Network drives")];
+    string[] pages => [Ui.Pick("Équipements", "Equipment"), Ui.Pick("Clients et sites", "Clients and sites"), Ui.Pick("Partages locaux", "Local shares"), Ui.Pick("Copie SMB", "SMB copy"), Ui.Pick("Réseau", "Network"), Ui.Pick("Envoi direct", "Direct transfer"), Ui.Pick("Historique", "History"), Ui.Pick("Lecteurs réseau","Network drives"), Ui.Pick("Service Windows","Windows service")];
     record Group(string Site, int Count);
     bool busy;
 
@@ -53,13 +53,15 @@ public partial class MainWindow : Window
                     (string)window.Nav.Items[2] != Ui.Pick("Partages locaux","Local shares"))
                     throw new Exception("Language switch failed");
                 foreach (var size in new[] { new Size(1040,680), new Size(1165,782) })
-                foreach (int i in new[] { 0, 1, 2, 3, 4, 5, 6, 7 })
+                foreach (int i in new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8 })
                 {
                     window.Nav.SelectedIndex = i;
                     var content = (FrameworkElement)window.Content;
                     content.Measure(size);
                     content.Arrange(new Rect(size));
                     content.UpdateLayout();
+                    if (i == 8 && (window.ServiceView.Visibility != Visibility.Visible || (string)window.AgentStart.Content != Ui.Pick("Démarrer","Start")))
+                        throw new Exception("Service page localization failed");
                     if (i == 7)
                     {
                         var targetPosition = window.TargetHeading.TranslatePoint(new Point(),window.Drives);
@@ -115,10 +117,11 @@ public partial class MainWindow : Window
     {
         int i = Nav.SelectedIndex;
         if (i < 0) return;
-        FrameworkElement[] views = [Machines, Sites, Shares, Files, NetworkView, Direct, Journal, Drives];
+        FrameworkElement[] views = [Machines, Sites, Shares, Files, NetworkView, Direct, Journal, Drives, ServiceView];
         foreach (var view in views) view.Visibility = view == views[i] ? Visibility.Visible : Visibility.Collapsed;
         TitleLabel.Text = pages[i];
         ContextLabel.Text = i switch {
+            8 => "LINKSHARE AGENT   /   "+clients.Active.Name,
             7 => Ui.Pick("DÉPLOIEMENT SMB   /   SESSION WINDOWS","SMB DEPLOYMENT   /   WINDOWS SESSION"),
             0 or 1 => Ui.Pick("CLIENT ACTIF   /   ", "ACTIVE CLIENT   /   ")+clients.Active.Name,
             2 => Ui.Pick("ADMINISTRATION SMB","SMB MANAGEMENT"),

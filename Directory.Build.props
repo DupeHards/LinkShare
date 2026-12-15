@@ -1,8 +1,14 @@
 <Project>
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
-    <Version>0.7.0</Version>
+    <Version>0.8.0</Version>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'LinkShare' Or '$(MSBuildProjectName)' == 'LinkShare.Agent'">
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.0" Condition="'$(OfflineSdk)' != 'true'" />
+    <Reference Include="System.ServiceProcess.ServiceController" Condition="'$(OfflineSdk)' == 'true'">
+      <HintPath>$(MSBuildSDKsPath)/../runtimes/win/lib/net10.0/System.ServiceProcess.ServiceController.dll</HintPath>
+    </Reference>
+  </ItemGroup>
 </Project>

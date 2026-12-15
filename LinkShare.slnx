@@ -8,4 +8,5 @@
   <Folder Name="/Tests/">
     <Project Path="Tests/LinkShare.Tests.csproj" />
   </Folder>
+  <Project Path="Agent/LinkShare.Agent.csproj" />
 </Solution>
