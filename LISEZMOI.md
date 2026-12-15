@@ -1,4 +1,4 @@
-# Utiliser LinkShare 0.5.1
+# Utiliser LinkShare 0.6
 
 [English user guide](LISEZMOI.en.md)
 
@@ -9,6 +9,16 @@ Extraire tous les fichiers ensemble. Lancer LinkShare.exe sous Windows x64 avec 
 En bas de la barre latérale, sélectionner **Auto**, **Français** ou **English**. Le mode Auto lit la langue d'affichage de Windows au démarrage et lorsqu'on le sélectionne. Toutes les variantes du français utilisent le français. Les autres langues utilisent l'anglais. Le changement est immédiat et le choix est conservé dans %LOCALAPPDATA%\\LinkShare\\language.txt.
 
 Les partages, les niveaux d’autorisation, la file d’attente et les confirmations restent dans la fenêtre principale. Les sélecteurs de fichiers et les messages système suivent les réglages Windows.
+
+## Déployer des lecteurs réseau
+
+1. Utiliser LinkShare 0.6 dans la session Windows habituelle de chaque utilisateur. Un lecteur monté dans une session élevée peut être invisible dans l’Explorateur standard. Pour un déploiement distant, activer Réseau et associer les postes. Pour ce PC seul, le réseau LinkShare peut rester désactivé.
+2. Dans **Lecteurs réseau**, saisir un chemin comme `\\serveur\equipe` ou le copier depuis Partages locaux. Chaque destination doit pouvoir joindre le serveur et disposer des droits SMB et NTFS nécessaires. Aucun mot de passe n’est transmis par LinkShare.
+3. Choisir une lettre de D à Z ou laisser le champ vide. L’attribution automatique réutilise le même montage ou cherche une lettre libre de Z à D sur chaque cible. Cocher **Reconnecter à l’ouverture de session** pour mémoriser le lecteur dans le profil Windows.
+4. Sélectionner ce PC ou plusieurs postes associés, puis **Monter**. Vérifier la liste dans la barre de confirmation. Chaque utilisateur distant valide le partage et la lettre avant modification. Les résultats s’affichent par poste. Un conflit laisse le lecteur existant intact. Pour changer la persistance, déconnecter puis remonter.
+5. Pour **Déconnecter**, indiquer le chemin et la lettre exacts. Cliquer sur un lecteur local remplit les champs. Le retrait enlève aussi la reconnexion, sans supprimer les fichiers du serveur ni forcer la fermeture de fichiers ouverts.
+
+La file par poste et les résultats sont conservés dans %LOCALAPPDATA%\LinkShare\drives.json. Une demande différée repart quand les deux applications sont ouvertes, le réseau activé et le poste authentifié. Sélectionner une ligne pour voir son détail ou **Annuler l’attente**. En cas de résultat inconnu après coupure, vérifier d’abord le poste cible, puis utiliser **Réessayer** si nécessaire. Pour reconnecter un lecteur mémorisé indisponible, sélectionner son entrée et le remonter quand le serveur est accessible.
 
 ## Administrer les partages SMB du poste local
 
@@ -23,7 +33,7 @@ Les partages, les niveaux d’autorisation, la file d’attente et les confirmat
 
 ## Piloter les transferts directs
 
-Installer la v0.5.1 sur chaque poste. Les identités et associations existantes restent valables. La copie SMB conserve son fonctionnement propre.
+Installer la v0.6 sur chaque poste. Les identités et associations existantes restent valables. La copie SMB conserve son fonctionnement propre.
 
 - **File** — Pendant un envoi, préparer une autre sélection et cliquer sur Ajouter à la file. Le compteur affiche les prochains lots. Les lots partent dans leur ordre d'ajout, avec quatre destinataires simultanés par lot. La file reste en mémoire pendant la session.
 - **Pause** — Suspendre les données sortantes et les lots suivants. Reprendre conserve la session TLS. Les demandes d'accord, la préparation et la vérification finale continuent.
@@ -35,7 +45,7 @@ Installer la v0.5.1 sur chaque poste. Les identités et associations existantes 
 
 ## Envoyer directement des fichiers et des dossiers
 
-1. Utiliser la v0.5.1 sur chaque PC et associer les postes dans Réseau comme décrit ci-dessous.
+1. Utiliser la v0.6 sur chaque PC et associer les postes dans Réseau comme décrit ci-dessous.
 2. Dans Envoi direct, déposer la sélection dans la zone bleue ou utiliser les boutons Fichiers et Dossier. Tout le contenu des dossiers est inclus, y compris les fichiers cachés.
 3. Cocher un ou plusieurs postes associés et cliquer sur Envoyer. LinkShare calcule les empreintes SHA-256, puis propose la sélection à chaque poste. Les chemins relatifs, tailles et empreintes sont communiqués au poste associé avant acceptation.
 4. Chaque destinataire dispose de 170 secondes pour accepter et choisir un dossier. Refuser ou annuler ne bloque pas les autres postes. Un seul envoi entrant est traité à la fois sur chaque PC.

@@ -37,7 +37,18 @@ public partial class MainWindow
     static void SetLabels()
     {
         var labels = Application.Current.Resources;
-        labels["UiADMINISTRATION051"] = Ui.Pick("ADMINISTRATION   /   0.5.1", "ADMINISTRATION   /   0.5.1");
+        labels["DriveLetter"] = Ui.Pick("Lettre · vide = auto","Letter · blank = auto");
+        labels["DriveUnc"] = Ui.Pick(@"Partage SMB · \\serveur\partage",@"SMB share · \\server\share");
+        labels["DriveRemember"] = Ui.Pick("Reconnecter à l’ouverture de session","Reconnect at sign-in");
+        labels["DriveMap"] = Ui.Pick("Monter","Map drive");
+        labels["DriveRemove"] = Ui.Pick("Déconnecter","Disconnect");
+        labels["DriveTargets"] = Ui.Pick("Postes cibles · sélection multiple","Target computers · select one or more");
+        labels["DriveLocal"] = Ui.Pick("Lecteurs de ce PC · cliquer pour remplir","Local drives · click to fill in");
+        labels["DriveLog"] = Ui.Pick("Déploiements","Deployments");
+        labels["DriveAction"] = Ui.Pick("Opération","Action");
+        labels["DriveShare"] = Ui.Pick("Partage","Share");
+        labels["DriveCancel"] = Ui.Pick("Annuler l’attente","Cancel pending");
+        labels["DriveRetry"] = Ui.Pick("Réessayer","Retry");
         labels["UiTHISCOMPUTER"] = Ui.Pick("POSTE LOCAL", "THIS COMPUTER");
         labels["UiEnablecontextmenu"] = Ui.Pick("Activer le clic droit", "Enable context menu");
         labels["UiWindowsnotifications"] = Ui.Pick("Notifications Windows", "Windows notifications");

@@ -46,6 +46,7 @@ internal static class ShareTests
             {
                 var current = ShareAdmin.Read(nameTest);
                 Check(current.Path==temp.FullName && current.Description=="Initial","Création et lecture SMB");
+                DriveTests.Live(nameTest);
                 ShareAdmin.Describe(current,"Changed");
                 var modified = ShareAdmin.Read(nameTest);
                 Check(modified.Description=="Changed","Modification de description SMB");

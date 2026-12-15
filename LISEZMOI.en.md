@@ -1,10 +1,20 @@
-# LinkShare 0.5.1 user guide
+# LinkShare 0.6 user guide
 
 [Français](LISEZMOI.md)
 
 Run LinkShare.exe from the extracted folder on Windows x64 with the .NET 10 Desktop Runtime. Keep the DLLs beside the executable. Close older versions and back up %LOCALAPPDATA%\LinkShare before upgrading. Choose **Auto**, **Français** or **English** at the bottom of the sidebar. Auto follows the Windows display language at startup and when selected. French variants use French. All other languages use English. The app saves the choice in %LOCALAPPDATA%\\LinkShare\\language.txt and updates the current screen immediately.
 
 Share administration, permission levels, pending batches and confirmations appear in the main window. Windows file pickers and system messages follow your system settings.
+
+## Deploy network drives
+
+1. Run LinkShare 0.6 in each user's normal Windows session. Drives mapped in an elevated session may be invisible in regular Explorer. For remote deployment, enable networking and pair the computers. Local mapping works with LinkShare networking disabled.
+2. Open **Network drives** and enter a path such as `\\server\team`, or copy one from Local shares. Each target must be able to reach the SMB server with its own share and NTFS permissions. LinkShare does not send passwords.
+3. Pick D through Z or leave the letter blank. Automatic assignment reuses the same mapping or searches from Z down to D on each target. Select **Reconnect at sign-in** to save the mapping in the Windows profile.
+4. Select this computer or multiple paired computers, click **Map drive** and check the inline confirmation. Each remote user approves the share and letter before any change. Check each result. Conflicts preserve existing drives. Disconnect and remap to change persistence.
+5. To **Disconnect**, enter the matching letter and path. Click a local mapping to fill the fields. Disconnecting also removes the reconnect setting without deleting server files or forcibly closing open files.
+
+The per-computer queue and results are stored in %LOCALAPPDATA%\LinkShare\drives.json. Deferred requests resume when both apps are open, networking is enabled and the peer authenticates. Select a row for details or **Cancel pending**. If the result is unknown after a drop, check the target before using **Retry**. To reconnect an unavailable saved drive, select its entry and map it again when the server is reachable.
 
 ## Manage local SMB shares
 
@@ -29,7 +39,7 @@ Share administration, permission levels, pending batches and confirmations appea
 
 ## Send files and folders directly
 
-1. Use version 0.5.1 on both computers and pair them as described below.
+1. Use version 0.6 on both computers and pair them as described below.
 2. In **Direct transfer**, drop items onto the blue area or use **Files** and **Folder**. Folders include hidden files.
 3. Select paired recipients and click **Send**. LinkShare calculates SHA-256 hashes and sends relative paths, sizes and hashes before approval.
 4. Each recipient has 170 seconds to accept and choose a destination. Refusing does not affect other recipients. Each computer handles one incoming batch at a time.

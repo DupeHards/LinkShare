@@ -12,6 +12,7 @@ Check(!Ui.UseEnglish("auto","fr-CA") && !Ui.UseEnglish("auto","fr-FR") &&
     Ui.UseEnglish("en","fr-FR") && !Ui.UseEnglish("fr","en-US"), "Langue Windows et choix manuel");
 if (args.Contains("--smb-lab")) { ShareTests.Run(true); return; }
 ShareTests.Run(false);
+DriveTests.Run();
 var dir = Directory.CreateTempSubdirectory();
 try
 {
@@ -73,6 +74,13 @@ try
     two.Trust("localhost",one.Code);
     Check(await one.Online(peer,two.LocalPort),"Présence TLS mutuelle");
     Check(await two.Online(two.Peers.Single(),one.LocalPort),"Présence par DNS");
+    var drive = new DriveRequest(@"\\server\team","T",true,false);
+    two.DriveApproval = (from,request,_) => Task.FromResult(new DriveResult(
+        from.Code == one.Code && request == drive ? DriveStatus.Declined : DriveStatus.Failed));
+    Check((await one.Deploy(peer,drive,two.LocalPort)).Status == DriveStatus.Declined,"Refus distant TLS transmis");
+    two.DriveApproval = (_,request,_) => Task.FromResult(new DriveResult(DriveStatus.Mapped,request.Letter));
+    Check(await one.Deploy(peer,drive,two.LocalPort) == new DriveResult(DriveStatus.Mapped,"T"),
+        "Résultat de déploiement via TLS");
     string sample = Path.Combine(left.FullName,"Exemple.txt");
     File.WriteAllText(sample,"LinkShare v0.3");
     var offer = await Parcel.Prepare([sample]);

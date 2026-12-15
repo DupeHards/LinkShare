@@ -12,7 +12,7 @@ namespace LinkShare.Core;
 
 public record Peer(string Address, string Code);
 
-public sealed class PeerNetwork : IDisposable
+public sealed partial class PeerNetwork : IDisposable
 {
     public const int Port = 47826;
     readonly X509Certificate2 certificate;
@@ -182,7 +182,9 @@ public sealed class PeerNetwork : IDisposable
             var buffer = new byte[8];
             await tls.ReadExactlyAsync(buffer,limit.Token);
             if (!Valid(tls.RemoteCertificate,null)) return;
-            if (buffer.AsSpan().SequenceEqual("LS4-SEND"u8))
+            if (buffer.AsSpan().SequenceEqual("LS6-MAP!"u8))
+                await ReceiveDrive(tls,limit);
+            else if (buffer.AsSpan().SequenceEqual("LS4-SEND"u8))
                 await ReceiveParcel(tls,limit);
             else if (buffer.AsSpan().SequenceEqual("LS2-PING"u8))
                 await tls.WriteAsync("LS2-PONG"u8.ToArray(),limit.Token);

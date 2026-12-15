@@ -10,7 +10,7 @@ public partial class MainWindow : Window
 {
     readonly Inventory inventory;
     readonly ObservableCollection<string> queue = [];
-    string[] pages => [Ui.Pick("Postes", "Computers"), Ui.Pick("Clients et sites", "Clients and sites"), Ui.Pick("Partages locaux", "Local shares"), Ui.Pick("Copie SMB", "SMB copy"), Ui.Pick("Réseau", "Network"), Ui.Pick("Envoi direct", "Direct transfer"), Ui.Pick("Historique", "History")];
+    string[] pages => [Ui.Pick("Postes", "Computers"), Ui.Pick("Clients et sites", "Clients and sites"), Ui.Pick("Partages locaux", "Local shares"), Ui.Pick("Copie SMB", "SMB copy"), Ui.Pick("Réseau", "Network"), Ui.Pick("Envoi direct", "Direct transfer"), Ui.Pick("Historique", "History"), Ui.Pick("Lecteurs réseau","Network drives")];
     record Group(string Client, string Site, int Count);
     Group? filter;
     bool busy;
@@ -52,12 +52,15 @@ public partial class MainWindow : Window
                 if ((string)window.SendButton.Content != Ui.Pick("Envoyer","Send") ||
                     (string)window.Nav.Items[2] != Ui.Pick("Partages locaux","Local shares"))
                     throw new Exception("Language switch failed");
-                foreach (int i in new[] { 0, 1, 2, 3, 4, 5, 6 })
+                foreach (int i in new[] { 0, 1, 2, 3, 4, 5, 6, 7 })
                 {
                     window.Nav.SelectedIndex = i;
                     window.Measure(new Size(1100,740));
                     window.Arrange(new Rect(0,0,1100,740));
                     window.UpdateLayout();
+                    if (i == 7 && (window.Drives.Visibility != Visibility.Visible ||
+                        (string)window.Remember.Content != Ui.Pick("Reconnecter à l’ouverture de session","Reconnect at sign-in")))
+                        throw new Exception("Drive page localization failed");
                     if (i == 2 && (!window.Shares.IsEnabled || window.Shares.Visibility != Visibility.Visible ||
                         (string)window.Shares.CreateShare.Content != Ui.Pick("Créer le partage","Create share")))
                         throw new Exception("Share panel localization failed");
@@ -82,6 +85,7 @@ public partial class MainWindow : Window
         inventory = data;
         networkFolder = folder;
         history = new History(folder);
+        driveQueue = new DriveQueue(folder);
         Closed += (_,_) => { decision?.TrySetResult(false); StopNetwork(); };
         InitializeComponent();
         Computer.Text = Host.Text = Environment.MachineName;
@@ -99,10 +103,11 @@ public partial class MainWindow : Window
     {
         int i = Nav.SelectedIndex;
         if (i < 0) return;
-        FrameworkElement[] views = [Machines, Sites, Shares, Files, NetworkView, Direct, Journal];
+        FrameworkElement[] views = [Machines, Sites, Shares, Files, NetworkView, Direct, Journal, Drives];
         foreach (var view in views) view.Visibility = view == views[i] ? Visibility.Visible : Visibility.Collapsed;
         TitleLabel.Text = pages[i];
         ContextLabel.Text = i switch {
+            7 => Ui.Pick("DÉPLOIEMENT SMB   /   SESSION WINDOWS","SMB DEPLOYMENT   /   WINDOWS SESSION"),
             0 when filter != null => filter.Client + "   /   " + filter.Site,
             0 or 1 => Ui.Pick("INVENTAIRE LOCAL", "LOCAL INVENTORY"),
             2 => Ui.Pick("ADMINISTRATION SMB","SMB MANAGEMENT"),
@@ -113,6 +118,7 @@ public partial class MainWindow : Window
         if (i == 2 && !testing) Shares.Open();
         if (i == 5 && !sending) RefreshRecipients();
         if (i == 6) ShowHistory();
+        if (i == 7) RefreshDrives(sender,e);
         if (i < 2) Reload();
     }
 

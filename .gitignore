@@ -24,3 +24,5 @@ inventaire.xml*
 artifacts/
 identity.bin
 peers.json*
+drives.json*
+language.txt

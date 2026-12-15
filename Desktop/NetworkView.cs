@@ -44,6 +44,7 @@ public partial class MainWindow
         {
             identity ??= LoadIdentity();
             network = new PeerNetwork(identity,networkFolder);
+            network.DriveApproval = AskDrive;
             network.RequestFolder = AskFolder;
             network.Receiving = ReceiveStatus;
             network.Received = (peer,parcel,result) => Dispatcher.InvokeAsync(() => Record(Ui.Pick("Réception", "Received"),peer,parcel,result));
@@ -59,6 +60,7 @@ public partial class MainWindow
     {
         network?.Dispose();
         network = null;
+        available.Clear();
         Nodes.ItemsSource = null;
         Toggle.Content = Ui.Pick("Activer le réseau", "Enable networking");
         PairPanel.IsEnabled = false;
@@ -83,6 +85,10 @@ public partial class MainWindow
                         });
                 });
                 if (network != current) return;
+                bool changed = !available.SetEquals(online);
+                available = online;
+                if (changed && Nav.SelectedIndex == 7) ShowTargets();
+                DispatchDrives(current);
                 var selected = Nodes.SelectedItem as Row;
                 var rows = current.Peers.Select(p => new Row(p.Address,p.Code,
                     online.Contains(p.Code) ? Ui.Pick("En ligne · TLS", "Online · TLS") : Ui.Pick("Hors ligne ou non validé", "Offline or unverified"),true))
@@ -125,7 +131,13 @@ public partial class MainWindow
     {
         if (network == null || Nodes.SelectedItem is not Row { Trusted: true } row) return;
         if (!await Confirm(Ui.Pick($"Révoquer {row.Address} ?", $"Revoke access for {row.Address}?"))) return;
-        try { network.Forget(row.Code); Nodes.ItemsSource = null; }
+        try
+        {
+            network.Forget(row.Code);
+            foreach (var job in driveQueue.Jobs.Where(j=>j.Target.Code==row.Code && j.Result.Status==DriveStatus.Pending).ToArray())
+                driveQueue.Set(job.Id,new(DriveStatus.Canceled));
+            Nodes.ItemsSource = null;
+        }
         catch (Exception ex) { Info(ex.Message); }
     }
 }

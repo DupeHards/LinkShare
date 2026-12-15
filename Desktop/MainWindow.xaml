@@ -55,7 +55,7 @@
    <DockPanel>
     <StackPanel DockPanel.Dock="Top">
      <TextBlock FontSize="26" FontWeight="SemiBold" Margin="8,0,0,4"><Run Foreground="#64E5CB">◈ </Run>LinkShare</TextBlock>
-     <TextBlock Text="{DynamicResource UiADMINISTRATION051}" FontSize="11" Foreground="#91A7CA" Margin="10,0,0,18"/>
+     <TextBlock Text="ADMINISTRATION   /   0.6" FontSize="11" Foreground="#91A7CA" Margin="10,0,0,12"/>
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom">
      <TextBlock Text="{DynamicResource LanguageCaption}" Foreground="#91A7CA" FontSize="11"/>
@@ -85,7 +85,7 @@
     <ListBox x:Name="Nav" SelectionChanged="Navigate" Background="Transparent" BorderThickness="0" Foreground="White">
      <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem">
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
-       <Border x:Name="Tile" Background="Transparent" Padding="14" CornerRadius="8" Margin="0,3"><ContentPresenter/></Border>
+       <Border x:Name="Tile" Background="Transparent" Padding="12,10" CornerRadius="8" Margin="0,2"><ContentPresenter/></Border>
        <ControlTemplate.Triggers>
         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tile" Property="Background" Value="#23314D"/></Trigger>
         <Trigger Property="IsSelected" Value="True"><Setter TargetName="Tile" Property="Background" Value="#3159BF"/></Trigger>
@@ -102,6 +102,63 @@
    </StackPanel>
    <TextBlock DockPanel.Dock="Bottom" x:Name="Incoming" Foreground="#64E5CB" TextWrapping="Wrap" Margin="0,8,0,0"/>
    <Grid>
+    <Grid x:Name="Drives">
+     <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+     </Grid.RowDefinitions>
+     <Border Background="#192339" CornerRadius="12" Padding="14">
+      <StackPanel>
+       <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Width="140">
+         <TextBlock Text="{DynamicResource DriveLetter}"/>
+         <TextBox x:Name="Letter" MaxLength="1" CharacterCasing="Upper" ToolTip="D – Z"/>
+        </StackPanel>
+        <StackPanel>
+         <TextBlock Text="{DynamicResource DriveUnc}"/>
+         <TextBox x:Name="Unc" MaxLength="336"/>
+        </StackPanel>
+       </DockPanel>
+       <WrapPanel>
+        <CheckBox x:Name="Remember" IsChecked="True" Foreground="White" VerticalAlignment="Center" Margin="0,0,16,0" Content="{DynamicResource DriveRemember}"/>
+        <Button Content="{DynamicResource DriveMap}" Click="MapDrive" Background="#3159BF"/>
+        <Button Content="{DynamicResource DriveRemove}" Click="UnmapDrive" Margin="8,0"/>
+        <Button Content="{DynamicResource UiRefresh}" Click="RefreshDrives"/>
+       </WrapPanel>
+      </StackPanel>
+     </Border>
+     <Grid Grid.Row="1" Margin="0,14,0,0">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions>
+      <DockPanel Margin="0,0,12,0">
+       <TextBlock DockPanel.Dock="Top" Text="{DynamicResource DriveTargets}"/>
+       <ListView x:Name="Targets" SelectionMode="Multiple" Margin="0,6">
+        <ListView.ItemTemplate><DataTemplate>
+         <CheckBox Foreground="#B6CBEB" Content="{Binding Label}" IsHitTestVisible="False" Focusable="False"
+          IsChecked="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListViewItem}, Mode=OneWay}"/>
+        </DataTemplate></ListView.ItemTemplate>
+       </ListView>
+      </DockPanel>
+      <DockPanel>
+       <TextBlock DockPanel.Dock="Top" Text="{DynamicResource DriveLocal}"/>
+       <ListView x:Name="Mappings" SelectionChanged="SelectMapping" Margin="0,6" DisplayMemberPath="Label"/>
+      </DockPanel>
+     </Grid>
+     <DockPanel Grid.Row="2" Margin="0,6">
+      <Button DockPanel.Dock="Right" Content="{DynamicResource DriveCancel}" Click="CancelDrive"/>
+      <Button DockPanel.Dock="Right" Margin="8,0" Content="{DynamicResource DriveRetry}" Click="RetryDrive"/>
+      <TextBlock Text="{DynamicResource DriveLog}" VerticalAlignment="Center" FontWeight="SemiBold"/>
+     </DockPanel>
+     <ListView x:Name="DriveJobs" Grid.Row="3" Margin="0,0,0,8" SelectionMode="Single" SelectionChanged="DriveDetails">
+      <ListView.View><GridView>
+       <GridViewColumn Header="{DynamicResource UiComputer}" Width="150" DisplayMemberBinding="{Binding Target}"/>
+       <GridViewColumn Header="{DynamicResource DriveAction}" Width="110" DisplayMemberBinding="{Binding Action}"/>
+       <GridViewColumn Header="{DynamicResource DriveShare}" Width="235" DisplayMemberBinding="{Binding Path}"/>
+       <GridViewColumn Header="{DynamicResource UiStatus}" Width="245" DisplayMemberBinding="{Binding Result}"/>
+       <GridViewColumn Header="Date" Width="145" DisplayMemberBinding="{Binding Created}"/>
+      </GridView></ListView.View>
+     </ListView>
+     <TextBlock Grid.Row="4" x:Name="DriveNotice" TextWrapping="Wrap" Foreground="#64E5CB"/>
+    </Grid>
     <DockPanel x:Name="Journal">
      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
       <Button x:Name="ExplorerButton" Content="{DynamicResource UiEnablecontextmenu}" Click="ChangeMenu"/>

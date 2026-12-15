@@ -1,4 +1,6 @@
-# LinkShare 0.5.1
+# LinkShare 0.6
+
+**Lecteurs réseau / Network drives** — Monter ou déconnecter un partage SMB sur ce PC ou sur plusieurs postes associés. La file conserve les demandes hors ligne. Each recipient reviews the drive letter, share path and reconnect option before a change.
 
 Choose Auto, Français or English in the sidebar. Auto follows the Windows display language and defaults to English outside French locales.
 
