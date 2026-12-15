@@ -1,6 +1,6 @@
 # Feuille de route de LinkShare
 
-L'objectif est de transférer des fichiers et d'administrer les partages SMB de plusieurs clients et sites depuis Windows. La v0.3 introduit l'envoi direct entre postes associés. La création de partages est prévue en v0.5.
+L'objectif est de transférer des fichiers et d'administrer les partages SMB de plusieurs clients et sites depuis Windows. La v0.3 introduit l'envoi direct entre postes associés. La v0.5 ajoute la gestion des partages du poste local.
 
 ## Versions
 

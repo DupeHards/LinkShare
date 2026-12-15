@@ -21,6 +21,10 @@ jobs:
       - name: Compilation, tests et publication
         shell: pwsh
         run: ./build.ps1
+      - name: Isolated share lifecycle on a disposable Windows runner
+        if: runner.environment == 'github-hosted'
+        shell: pwsh
+        run: dotnet Tests/bin/Release/net10.0-windows/LinkShare.Tests.dll --smb-lab
       - uses: actions/upload-artifact@v4
         with:
           name: LinkShare-Windows-x64

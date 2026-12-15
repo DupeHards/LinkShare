@@ -21,6 +21,7 @@ public partial class MainWindow : Window
         try
         {
             var app = new Application();
+            if (args is ["--shares"]) return app.Run(new ShareWindow());
             bool smoke = args.Contains("--smoke");
             string[] paths = args.FirstOrDefault() == "--send" ? args.Skip(1).ToArray() : [];
             using var instance = new Mutex(false,smoke ? null : Instance,out bool first);
@@ -41,6 +42,11 @@ public partial class MainWindow : Window
                 window.Arrange(new Rect(0,0,1100,740));
                 window.UpdateLayout();
             }
+            var shares = new ShareWindow(true);
+            shares.Measure(new Size(1080,760));
+            shares.Arrange(new Rect(0,0,1080,760));
+            shares.UpdateLayout();
+            shares.Close();
             window.Close();
             Directory.Delete(folder, true);
             return 0;
@@ -69,6 +75,12 @@ public partial class MainWindow : Window
     }
 
     void Info(string text) => MessageBox.Show(this, text, "LinkShare");
+
+    void Manage(object sender,RoutedEventArgs e)
+    {
+        new ShareWindow { Owner=this }.ShowDialog();
+        RefreshShares(sender,e);
+    }
 
     void Navigate(object sender, RoutedEventArgs e)
     {

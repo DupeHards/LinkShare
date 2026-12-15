@@ -1,0 +1,96 @@
+<Window x:Class="LinkShare.ShareWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="LinkShare · Administration SMB"
+ Width="1120" Height="820" MinWidth="940" MinHeight="620" Background="#101625" Foreground="White"
+ FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterScreen">
+ <Window.Resources>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="#30405D"/><Setter Property="Foreground" Value="White"/>
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Margin" Value="0,5,8,5"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border Padding="12,9" CornerRadius="7" Background="{TemplateBinding Background}">
+     <ContentPresenter HorizontalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#4268C9"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".5"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="TextBox">
+   <Setter Property="Background" Value="#111B30"/><Setter Property="Foreground" Value="White"/>
+   <Setter Property="BorderBrush" Value="#435673"/><Setter Property="Padding" Value="9"/>
+   <Setter Property="Margin" Value="0,3,8,8"/><Setter Property="CaretBrush" Value="White"/>
+  </Style>
+  <Style TargetType="TextBlock">
+   <Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
+ </Window.Resources>
+ <DockPanel Margin="24">
+  <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+   <Button x:Name="Elevate" DockPanel.Dock="Right" Content="Ouvrir en administrateur" Click="Admin"/>
+   <StackPanel><TextBlock x:Name="Host" Foreground="#64E5CB"/><TextBlock Text="Partages SMB" FontSize="28" FontWeight="SemiBold"/></StackPanel>
+  </DockPanel>
+  <TextBlock x:Name="Status" DockPanel.Dock="Bottom" Margin="0,12,0,0" Foreground="#92EBD8" TextTrimming="CharacterEllipsis" MaxHeight="62"/>
+  <DockPanel DockPanel.Dock="Left" Width="254" Margin="0,0,18,0">
+   <StackPanel DockPanel.Dock="Top">
+    <WrapPanel><Button Content="Actualiser" Click="Refresh"/><Button Content="+ Nouveau" Click="New" Background="#3159BF"/></WrapPanel>
+    <TextBlock Text="PARTAGES LOCAUX" Margin="4,12,4,8" Foreground="#A5B9DA"/>
+   </StackPanel>
+   <StackPanel DockPanel.Dock="Bottom">
+    <Button Content="Importer les partages locaux" Click="Import"/>
+    <Button Content="Exporter la configuration" Click="Export"/>
+    <Button Content="Voir les sauvegardes" Click="OpenBackups"/>
+   </StackPanel>
+   <ListBox x:Name="Names" Background="#192339" Foreground="White" BorderThickness="0" SelectionChanged="SelectShare" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+    <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem">
+      <Setter Property="Padding" Value="10,9"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+        <Border Background="{TemplateBinding Background}" Padding="10"><ContentPresenter/></Border>
+        <ControlTemplate.Triggers>
+         <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="#3159BF"/></Trigger>
+         <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#344971"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style></ListBox.ItemContainerStyle>
+   </ListBox>
+  </DockPanel>
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+   <StackPanel Margin="0,0,8,0">
+    <Border Background="#192339" Padding="16" CornerRadius="10">
+     <StackPanel>
+      <DockPanel>
+       <StackPanel DockPanel.Dock="Left" Width="175"><TextBlock Text="Nom SMB"/><TextBox x:Name="ShareName" MaxLength="80"/></StackPanel>
+       <Button x:Name="PickPath" Content="Parcourir" DockPanel.Dock="Right" Click="Browse" VerticalAlignment="Bottom"/>
+       <StackPanel><TextBlock Text="Dossier local"/><TextBox x:Name="Folder"/></StackPanel>
+      </DockPanel>
+      <TextBlock Text="Description"/><TextBox x:Name="Description" MaxLength="256"/>
+      <WrapPanel>
+       <Button x:Name="SaveDescription" Content="Modifier la description" Click="Describe"/>
+       <Button x:Name="DeleteShare" Content="Supprimer le partage" Background="#903B50" Click="Remove"/>
+      </WrapPanel>
+     </StackPanel>
+    </Border>
+    <TextBlock Text="Utilisateurs et groupes" FontSize="20" FontWeight="SemiBold" Margin="0,14,0,4"/>
+    <TextBlock Text="Compte local ou Active Directory · POSTE\nom ou DOMAINE\nom" Foreground="#A5B9DA"/>
+    <DockPanel>
+     <Button Content="Résoudre" DockPanel.Dock="Right" Click="Resolve"/>
+     <Button x:Name="Evaluate" Content="Droits effectifs" DockPanel.Dock="Right" Click="CheckAccess"/>
+     <TextBox x:Name="Principal"/>
+    </DockPanel>
+    <TextBlock x:Name="Resolved" Foreground="#64E5CB" Margin="0,0,0,6"/>
+    <WrapPanel>
+     <ComboBox x:Name="Level" SelectedIndex="0" Padding="8" Margin="0,5,8,5">
+      <ComboBoxItem>Lecture</ComboBoxItem><ComboBoxItem>Modification</ComboBoxItem>
+      <ComboBoxItem>Contrôle total</ComboBoxItem><ComboBoxItem>Retirer les autorisations explicites</ComboBoxItem>
+     </ComboBox>
+     <Button x:Name="CreateShare" Content="Créer le partage" Background="#3159BF" Click="Create"/>
+     <Button x:Name="SetSmb" Content="Appliquer SMB" Click="Smb"/>
+     <Button x:Name="SetNtfs" Content="Appliquer NTFS" Click="Ntfs"/>
+    </WrapPanel>
+    <CheckBox x:Name="Propagate" Foreground="White" Margin="0,6,0,8" Content="NTFS · transmettre aux sous-dossiers et fichiers héritant des droits"/>
+    <TextBlock x:Name="Hint" Foreground="#A5B9DA" Margin="0,0,0,8"/>
+    <TextBox x:Name="Report" IsReadOnly="True" TextWrapping="Wrap" MinHeight="155" MaxHeight="350" VerticalScrollBarVisibility="Auto"/>
+   </StackPanel>
+  </ScrollViewer>
+ </DockPanel>
+</Window>

@@ -1,8 +1,19 @@
-# LinkShare 0.4 user guide
+# LinkShare 0.5 user guide
 
 [Français](LISEZMOI.md)
 
 Run LinkShare.exe from the extracted folder on Windows x64 with the .NET 10 Desktop Runtime. Keep the DLLs beside the executable. Close older versions and back up %LOCALAPPDATA%\LinkShare before upgrading. The interface uses French labels.
+
+## Manage local SMB shares
+
+1. Open **Partages locaux → Gérer les partages**. If required, **Ouvrir en administrateur** starts only the share manager through Windows elevation. This manages the current machine regardless of the client filter. Refresh the original window afterwards.
+2. **Importer les partages locaux** records existing configurations in a local catalog and saves a dated snapshot. A read failure stops the import. The list always shows live Windows shares. Special shares are excluded.
+3. Choose **+ Nouveau**. Enter a share name, an existing folder on a fixed local drive and a Windows user or group. Enter COMPUTER\\name or DOMAIN\\name and click **Résoudre**. Check the security identifier. Active Directory requires domain connectivity. Select Lecture (Read), Modification (Change) or Contrôle total (Full control). **Créer le partage** grants only that account the initial SMB permission and leaves NTFS unchanged.
+4. Select a share to edit its description or permissions. **Appliquer SMB** and **Appliquer NTFS** replace explicit allow entries for the selected account on that layer. Removing them preserves deny entries, inherited rules and group rights. The NTFS inheritance option applies to inheriting descendants. Replacing an existing inheritable rule can also remove rights from descendants.
+5. Enter a user for **Droits effectifs**. Windows Authz estimates share and root folder permissions and shows their intersection. Group resolution, logon tokens, policies and individual file permissions may change actual access. Test with the target account. Use groups to assign permissions.
+6. **Supprimer le partage** disconnects clients and keeps the folder and files. To rename or relocate a share, create a new one. Reserved names and names ending in $ cannot be edited.
+
+**Exporter la configuration** saves the selected configuration as JSON. Before a change or deletion, LinkShare saves a snapshot under %LOCALAPPDATA%\\LinkShare\\SMB for the account running the manager. **Voir les sauvegardes** opens this folder. Snapshots contain names, paths, descriptions, connection limits and root SMB and NTFS security descriptors in SDDL. Keep them private. They do not include file contents or child permissions. Automatic restore is not included.
 
 ## Manage transfers
 
@@ -16,7 +27,7 @@ Run LinkShare.exe from the extracted folder on Windows x64 with the .NET 10 Desk
 
 ## Send files and folders directly
 
-1. Use version 0.4 on both computers and pair them as described below.
+1. Use version 0.5 on both computers and pair them as described below.
 2. In **Envoi direct**, drop items onto the blue area or use **Fichiers** and **Dossier**. Folders include hidden files.
 3. Select paired recipients and click **Envoyer**. LinkShare calculates SHA-256 hashes and sends relative paths, sizes and hashes before approval.
 4. Each recipient has three minutes to accept and choose a destination. Refusing does not affect other recipients. Each computer handles one incoming batch at a time.

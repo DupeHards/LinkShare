@@ -7,6 +7,8 @@ static void Check(bool success, string name)
 }
 
 try {
+if (args.Contains("--smb-lab")) { ShareTests.Run(true); return; }
+ShareTests.Run(false);
 var dir = Directory.CreateTempSubdirectory();
 try
 {

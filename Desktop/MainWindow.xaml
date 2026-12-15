@@ -43,7 +43,7 @@
    <DockPanel>
     <StackPanel DockPanel.Dock="Top">
      <TextBlock FontSize="26" FontWeight="SemiBold" Margin="8,0,0,4"><Run Foreground="#64E5CB">◈ </Run>LinkShare</TextBlock>
-     <TextBlock Text="ADMINISTRATION   /   0.4" FontSize="11" Foreground="#91A7CA" Margin="10,0,0,18"/>
+     <TextBlock Text="ADMINISTRATION   /   0.5" FontSize="11" Foreground="#91A7CA" Margin="10,0,0,18"/>
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom">
      <TextBlock Text="POSTE LOCAL" FontSize="11" Foreground="#91A7CA"/>
@@ -159,6 +159,7 @@
      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
       <Button Content="Actualiser" Click="RefreshShares"/>
       <Button Content="Copier le chemin réseau" Click="CopyShare" Margin="12,0"/>
+       <Button Content="Gérer les partages" Click="Manage" Background="#3159BF"/>
      </StackPanel>
      <ListView x:Name="ShareList"><ListView.View><GridView>
       <GridViewColumn Header="Partage réseau" Width="310" DisplayMemberBinding="{Binding Network}"/>

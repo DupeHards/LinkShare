@@ -1,8 +1,23 @@
-# Utiliser LinkShare 0.4
+# Utiliser LinkShare 0.5
+
+[English user guide](LISEZMOI.en.md)
+
+Extraire tous les fichiers ensemble. Lancer LinkShare.exe sous Windows x64 avec le runtime .NET Desktop 10 installé.
+
+## Administrer les partages SMB du poste local
+
+1. Dans **Partages locaux**, choisir **Gérer les partages**. Si les droits sont insuffisants, **Ouvrir en administrateur** relance uniquement la gestion SMB avec l'invite Windows. Les opérations portent sur le PC courant, indépendamment du filtre client. Actualiser la fenêtre initiale au retour.
+2. **Importer les partages locaux** enregistre les configurations lisibles dans le catalogue local et conserve un instantané daté. Un échec de lecture interrompt l'import. La liste montre toujours les partages Windows actuels. Les partages spéciaux sont exclus.
+3. **+ Nouveau** demande un nom, un dossier existant sur un disque local fixe et un utilisateur ou groupe Windows. Utiliser POSTE\\nom ou DOMAINE\\nom puis **Résoudre**. Vérifier le SID affiché. Pour Active Directory, le domaine doit être joignable. Choisir Lecture, Modification ou Contrôle total. **Créer le partage** accorde cette autorisation SMB au seul compte choisi, sans modifier NTFS.
+4. Sélectionner un partage pour modifier sa description ou ses droits. **Appliquer SMB** et **Appliquer NTFS** remplacent les autorisations explicites accordées au compte choisi sur la couche correspondante. Le retrait laisse les refus, les droits hérités et ceux des groupes. L'option de transmission NTFS concerne les descendants héritant des règles. Remplacer une ancienne règle transmissible peut également retirer des droits sur les descendants.
+5. Pour **Droits effectifs**, saisir un utilisateur. Windows Authz estime les autorisations du partage et du dossier racine et affiche leur intersection. Les appartenances résolues, le jeton de connexion, les stratégies et les règles propres aux fichiers peuvent modifier le résultat réel. Tester aussi depuis le compte concerné. Les groupes servent à attribuer les droits.
+6. **Supprimer le partage** coupe son accès réseau et conserve les fichiers. Le renommage et le déplacement nécessitent un nouveau partage. Les noms réservés ou terminés par $ ne sont pas modifiables.
+
+**Exporter la configuration** sauvegarde le partage sélectionné en JSON. Avant chaque modification ou suppression, LinkShare enregistre automatiquement un instantané dans %LOCALAPPDATA%\\LinkShare\\SMB du profil exécutant la console. **Voir les sauvegardes** ouvre ce dossier. Le JSON contient les chemins, descriptions, limites de connexions et descripteurs de sécurité SMB et NTFS de la racine en SDDL. Conserver ces fichiers en lieu sûr. Ils ne contiennent ni les données partagées ni les règles individuelles des descendants. La restauration automatique n'est pas incluse.
 
 ## Piloter les transferts directs
 
-Installer la v0.4 sur chaque poste. Les identités et associations de la v0.3 restent valables. La copie SMB conserve son fonctionnement propre.
+Installer la v0.5 sur chaque poste. Les identités et associations existantes restent valables. La copie SMB conserve son fonctionnement propre.
 
 - **File** — Pendant un envoi, préparer une autre sélection et cliquer sur Ajouter à la file. Le compteur affiche les prochains lots. Les lots partent dans leur ordre d'ajout, avec quatre destinataires simultanés par lot. La file reste en mémoire pendant la session.
 - **Pause** — Suspendre les données sortantes et les lots suivants. Reprendre conserve la session TLS. Les demandes d'accord, la préparation et la vérification finale continuent.
@@ -14,7 +29,7 @@ Installer la v0.4 sur chaque poste. Les identités et associations de la v0.3 re
 
 ## Envoyer directement des fichiers et des dossiers
 
-1. Utiliser la v0.4 sur chaque PC et associer les postes dans Réseau comme décrit ci-dessous.
+1. Utiliser la v0.5 sur chaque PC et associer les postes dans Réseau comme décrit ci-dessous.
 2. Dans Envoi direct, déposer la sélection dans la zone bleue ou utiliser les boutons Fichiers et Dossier. Tout le contenu des dossiers est inclus, y compris les fichiers cachés.
 3. Cocher un ou plusieurs postes associés et cliquer sur Envoyer. LinkShare calcule les empreintes SHA-256, puis propose la sélection à chaque poste. Les chemins relatifs, tailles et empreintes sont communiqués au poste associé avant acceptation.
 4. Chaque destinataire dispose de trois minutes pour accepter et choisir un dossier. Refuser ou annuler ne bloque pas les autres postes. Un seul envoi entrant est traité à la fois sur chaque PC.
