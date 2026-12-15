@@ -1,7 +1,7 @@
 # Run with PowerShell 7 from the repository root, after build.ps1.
 param([string]$SigningThumbprint)
 $ErrorActionPreference='Stop'
-$root=(Get-Location).Path
+if ($SigningThumbprint -and $SigningThumbprint -notmatch '^[a-fA-F0-9]{40}$') { throw 'Invalid certificate thumbprint' }
 $out=New-Item -ItemType Directory -Force artifacts/Release
 $build=New-Item -ItemType Directory -Force artifacts/SetupBuild
 $src=(Resolve-Path artifacts/LinkShare).Path

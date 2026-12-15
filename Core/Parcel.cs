@@ -36,7 +36,8 @@ public sealed partial class Parcel
                 (parts.Length > 1 && !known.GetValueOrDefault(item.Name[..item.Name.LastIndexOf('/')])) ||
                 !known.TryAdd(item.Name,item.Hash == null))
                 throw new InvalidDataException(Ui.Pick("Chemin invalide ou en double. Vérifiez les noms sélectionnés.", "Invalid or duplicate path. Check the selected names."));
-            Total = checked(Total + item.Size);
+            if (item.Size>long.MaxValue-Total) throw new InvalidDataException(Ui.Pick("Taille totale invalide.","Invalid total size."));
+            Total += item.Size;
         }
         Items = Array.AsReadOnly(items);
         sources = paths;
@@ -47,7 +48,7 @@ public sealed partial class Parcel
     static bool Invalid(string part)
     {
         if (part.Length is 0 or > 255 || part.EndsWith('.') || part.EndsWith(' ') ||
-            part.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || part.Any(char.IsControl)) return true;
+            part.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || part.Any(c=>char.IsControl(c) || c is >= '\u202A' and <= '\u202E' or >= '\u2066' and <= '\u2069')) return true;
         var stem = part.Split('.')[0].TrimEnd().ToUpperInvariant();
         return stem is "CON" or "NUL" or "PRN" or "AUX" or "CONIN$" or "CONOUT$" ||
             (stem.Length == 4 && (stem.StartsWith("COM") || stem.StartsWith("LPT")) && "0123456789¹²³".Contains(stem[3]));
@@ -112,7 +113,7 @@ public sealed partial class Parcel
         string? stage = null;
         var clock = Stopwatch.StartNew();
         long bytes = 0, last = -300;
-        var buffer = new byte[128 * 1024];
+        var buffer = System.Buffers.ArrayPool<byte>.Shared.Rent(128 * 1024);
         void Check()
         {
             token.ThrowIfCancellationRequested();
@@ -171,6 +172,10 @@ public sealed partial class Parcel
             stage = null;
             return final;
         }
-        finally { if (stage != null) Directory.Delete(stage,true); }
+        finally
+        {
+            System.Buffers.ArrayPool<byte>.Shared.Return(buffer,clearArray:true);
+            if (stage != null) Directory.Delete(stage,true);
+        }
     }
 }

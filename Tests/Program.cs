@@ -51,6 +51,7 @@ try
 }
 finally { dir.Delete(true); }
 
+await ReleaseTests.Run();
 await DirectTests.Run();
 await ResumeTests.Run();
 if (args.Contains("--files-only")) return;

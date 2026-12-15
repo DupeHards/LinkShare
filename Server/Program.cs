@@ -15,6 +15,9 @@ internal static class Program
         builder.Logging.AddSimpleConsole();
         builder.WebHost.UseKestrelCore().UseKestrelHttpsConfiguration().ConfigureKestrel(k=>{
             k.Limits.MaxRequestBodySize=8192;
+            k.Limits.MaxConcurrentConnections=128;
+            k.Limits.RequestHeadersTimeout=TimeSpan.FromSeconds(15);
+            k.Limits.KeepAliveTimeout=TimeSpan.FromSeconds(30);
             k.Listen(ip,port,l=>l.UseHttps(h=>{
                 h.ServerCertificate=certificate;
                 h.ClientCertificateMode=ClientCertificateMode.RequireCertificate;

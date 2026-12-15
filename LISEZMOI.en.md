@@ -1,10 +1,22 @@
-# LinkShare 0.9 user guide
+# LinkShare 1.0 RC1 user guide
 
 [Français](LISEZMOI.md)
 
 Run LinkShare.exe from the extracted folder on Windows x64 with the .NET 10 Desktop Runtime. Keep the DLLs beside the executable. Close older versions and back up %LOCALAPPDATA%\LinkShare before upgrading. Choose **Auto**, **Français** or **English** at the bottom of the sidebar. Auto follows the Windows display language at startup and when selected. French variants use French. All other languages use English. The app saves the choice in %LOCALAPPDATA%\\LinkShare\\language.txt and updates the current screen immediately.
 
 Share administration, permission levels, pending batches and confirmations appear in the main window. Windows file pickers and system messages follow your system settings.
+
+## Install or update 1.0 RC1
+
+This Windows x64 prerelease is **unsigned**. Use only files from the [GitHub release](https://github.com/DupeHards/LinkShare/releases/tag/v1.0.0-rc.1) and follow your organization's security policies. Keep Windows protections enabled.
+
+1. Install .NET Desktop Runtime 10 x64. Close LinkShare and back up %LOCALAPPDATA%\LinkShare. For the optional server, stop the process and back up its configuration, keys and data folder separately.
+2. Choose **one format**. The EXE installs for the machine with a Start menu shortcut. The MSI deploys the same files for managed installation. For portable use, extract the complete ZIP into a new folder and run LinkShare.exe. Neither installer activates the service or server.
+3. For unattended installation run `msiexec.exe /i LinkShare-1.0.0-rc.1-win-x64.msi /qn /norestart` or `LinkShare-1.0.0-rc.1-win-x64.exe /quiet /norestart` as administrator. Use the same format for upgrades. Remove through Windows Installed apps. User profiles and the separately deployed service remain available.
+4. Open GitHub under **Updates** and download the package and SHA256SUMS.txt. Paste the 64 characters from the matching line, then select **Verify file**. Do not install on mismatch. Before first use, you can also run `Get-FileHash .\LinkShare-1.0.0-rc.1-win-x64.exe` in PowerShell. This detects content differences without authenticating the publisher.
+5. To roll back, remove this prerelease, reinstall the earlier version and restore its profile backup. Disable Explorer integration before moving the program and enable it again afterwards.
+
+During an SMB copy, **Cancel copy** stops the current operation and keeps previously completed files. Incomplete temporary files are removed.
 
 ## Optional central server
 
@@ -71,7 +83,7 @@ Profiles separate data within LinkShare. Anyone using the same Windows account c
 
 ## Deploy network drives
 
-1. Run LinkShare 0.9 in each user's normal Windows session. Drives mapped in an elevated session may be invisible in regular Explorer. For remote deployment, enable networking and pair the computers. Local mapping works with LinkShare networking disabled.
+1. Run LinkShare 1.0 RC1 in each user's normal Windows session. Drives mapped in an elevated session may be invisible in regular Explorer. For remote deployment, enable networking and pair the computers. Local mapping works with LinkShare networking disabled.
 2. Open **Network drives** and enter a path such as `\\server\team`, or copy one from Local shares. Each target must be able to reach the SMB server with its own share and NTFS permissions. LinkShare does not send passwords.
 3. Pick D through Z or leave the letter blank. Automatic assignment reuses the same mapping or searches from Z down to D on each target. Select **Reconnect at sign-in** to save the mapping in the Windows profile.
 4. Select this computer or multiple paired computers, click **Map drive** and check the inline confirmation. Each remote user approves the share and letter before any change. Check each result. Conflicts preserve existing drives. Disconnect and remap to change persistence.
@@ -102,7 +114,7 @@ The per-computer queue and results are stored in %LOCALAPPDATA%\LinkShare\drives
 
 ## Send files and folders directly
 
-1. Use version 0.9 on both computers and pair them as described below.
+1. Use version 1.0 RC1 on both computers and pair them as described below.
 2. In **Direct transfer**, drop items onto the blue area or use **Files** and **Folder**. Folders include hidden files.
 3. Select paired recipients and click **Send**. LinkShare calculates SHA-256 hashes and sends relative paths, sizes and hashes before approval.
 4. Each recipient has 170 seconds to accept and choose a destination. Refusing does not affect other recipients. Each computer handles one incoming batch at a time.

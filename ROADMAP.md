@@ -21,6 +21,10 @@ La v0.7 sépare les inventaires, associations et historiques par client. Elle pe
 | 0.9 | Centraliser supervision, rôles, certificats, journaux, sauvegarde et restauration avec un serveur facultatif. |
 | 1.0 | Valider sécurité, performances et stabilité, signer les installateurs EXE et MSI, fournir mises à jour, guides et releases GitHub. |
 
+## Validation de 1.0 RC1
+
+La préversion non signée fournit trois formats x64, un contrôle SHA-256 manuel et deux guides. Le workflow teste les copies, le transport TLS, les rôles, la restauration, le service, le cycle SMB et les installateurs. Avant la version stable, signer avec un certificat éditeur, valider les mises à niveau, les politiques de domaine et les performances entre machines physiques, puis documenter les systèmes testés.
+
 ## Cibles et architecture
 
 Tester Windows 10 et 11 x64 et Windows Server avec interface graphique. Documenter les éditions et versions effectivement validées avant diffusion. Le fonctionnement local doit rester possible sans serveur central.

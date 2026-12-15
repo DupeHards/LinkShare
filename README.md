@@ -1,4 +1,8 @@
-# LinkShare 0.9
+# LinkShare 1.0 RC1
+
+[Téléchargements / Downloads](https://github.com/DupeHards/LinkShare/releases/tag/v1.0.0-rc.1) · **Préversion non signée / Unsigned prerelease**
+
+Windows x64 · .NET Desktop Runtime 10. Choisissez un seul format EXE, MSI ou ZIP portable. Choose one package and verify it against SHA256SUMS.txt. The optional server requires ASP.NET Core Runtime 10.
 
 **Serveur central facultatif / Optional central server** — Supervision par client, rôles liés aux certificats, journal et sauvegardes chiffrées. Per-client monitoring, certificate-based roles, audit history and encrypted recovery snapshots. See the guides for initial setup and certificate rotation.
 
@@ -16,7 +20,7 @@ Choose Auto, Français or English in the sidebar. Auto follows the Windows displ
 
 La v0.5 ajoute l'administration des partages SMB locaux, la gestion des autorisations SMB et NTFS, le calcul des droits sur le dossier racine et les sauvegardes de configuration. Choisissez Auto, Français ou English directement dans la barre latérale.
 
-La v0.4 ajoute une file de lots, la pause des envois directs, une limite de débit globale, la reprise des blocs reçus, un historique SQLite et les intégrations Windows. Utiliser la v0.9 aux deux extrémités.
+La v0.4 ajoute une file de lots, la pause des envois directs, une limite de débit globale, la reprise des blocs reçus, un historique SQLite et les intégrations Windows. Utiliser la v1.0 RC1 aux deux extrémités.
 
 La vue Réseau permet de découvrir les instances locales, d'associer deux identités par IP ou DNS et de vérifier leur présence via TLS mutuel. Envoi direct transfère fichiers et dossiers entre postes associés, avec accord de chaque destinataire et vérification SHA-256. La copie SMB reste disponible séparément. Voir [le guide de connexion](LISEZMOI.md).
 
@@ -39,6 +43,11 @@ Le script restaure les paquets NuGet, compile la solution en Release, exécute l
 | --- | --- |
 | Desktop | Fenêtre WPF, navigation, inventaire des partages locaux |
 | Core | Accès SQLite, import XML transactionnel et copie de fichiers |
-| Tests | Tests exécutables sur des fichiers temporaires, sans réseau |
+| Tests | Tests de fichiers temporaires, TLS local, droits et reprise |
+| Agent | Service Windows facultatif et rapports |
+| Server | Supervision facultative par HTTPS |
+| Installer | MSI et EXE WiX x64 |
 
-Le workflow Windows compile et teste les branches et les demandes de fusion vers main. Il fournit une archive de test. Utiliser une branche feature/* ou fix/* par évolution et une pull request vers main. Réserver les releases aux versions validées sur les postes cibles.
+Après la compilation, lancer `.\Installer\Build.ps1` avec PowerShell 7 sur Windows. La sortie se trouve dans artifacts/Release. Pour une compilation signée, fournir `-SigningThumbprint` avec le certificat de signature de code de l’utilisateur. Le script exige une signature valide et horodatée pour le MSI, le moteur et l’EXE. Vérifier les signatures finales avant diffusion.
+
+Le workflow Windows teste les installations sur une machine jetable. Le job de publication de cette RC est limité à la branche feature/v1.0 et aux commits de publication explicites. Une version stable reste conditionnée à la signature et aux essais sur le parc cible.

@@ -164,6 +164,11 @@ public sealed partial class PeerNetwork : IDisposable
                 _ = Serve(client,token);
             }
             catch (Exception) when (token.IsCancellationRequested) { return; }
+            catch (SocketException)
+            {
+                try { await Task.Delay(500,token); }
+                catch (OperationCanceledException) { return; }
+            }
         }
     }
 

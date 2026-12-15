@@ -33,3 +33,6 @@ data/
 *.pfx
 *.p12
 *.key
+.wix/
+*.wixpdb
+*.msi

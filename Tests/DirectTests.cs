@@ -44,7 +44,7 @@ internal static class DirectTests
                 if (Directory.GetFileSystemEntries(parent).Single() != dest) throw new Exception("Réception partielle conservée");
             }
             Console.WriteLine("OK  Altération SHA-256 et interruption sans résidu");
-            foreach (var name in new[]{"../secret","C:/secret","NUL","fichier:flux",@"..\secret","/secret","inconnu/test"})
+            foreach (var name in new[]{"../secret","C:/secret","NUL","fichier:flux",@"..\secret","/secret","inconnu/test","abc\u202E.exe","COM¹.txt","test.","test "})
             {
                 byte[] json = JsonSerializer.SerializeToUtf8Bytes(new[]{new Entry(name,0,null)});
                 using var bad = new MemoryStream();

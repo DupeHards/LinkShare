@@ -47,13 +47,16 @@ sealed class Space
         using var cipher=new AesGcm(key,16);
         cipher.Encrypt(bytes.AsSpan(0,12),data,bytes.AsSpan(28),bytes.AsSpan(12,16),context);
         Atomic(Path.Combine(folder,id),bytes);
+        foreach (var old in List().Skip(60)) File.Delete(Path.Combine(folder,old));
         return id;
     }
 
     Journal Restore(string id)
     {
         if (!List().Contains(id)) throw new InvalidDataException();
-        var bytes=File.ReadAllBytes(Path.Combine(folder,id));
+        var path=Path.Combine(folder,id);
+        if (new FileInfo(path).Length>16*1024*1024) throw new InvalidDataException();
+        var bytes=File.ReadAllBytes(path);
         if (bytes.Length<28) throw new InvalidDataException();
         var data=new byte[bytes.Length-28];
         using var cipher=new AesGcm(key,16);

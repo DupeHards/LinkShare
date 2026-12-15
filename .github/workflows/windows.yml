@@ -41,3 +41,34 @@ jobs:
           name: LinkShare-Windows-x64
           path: artifacts/Release/
           if-no-files-found: error
+
+  publish-preview:
+    needs: windows
+    if: github.event_name == 'push' && github.repository == 'DupeHards/LinkShare' && github.ref == 'refs/heads/feature/v1.0' && startsWith(github.event.head_commit.message, '[publish-rc1]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: LinkShare-Windows-x64
+          path: release
+      - name: Verify and publish unsigned release candidate
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha256sum --strict -c SHA256SUMS.txt
+          base=LinkShare-1.0.0-rc.1-win-x64
+          cat > notes.md <<'NOTES'
+          **Préversion non signée / Unsigned release candidate**
+
+          Windows x64 · .NET Desktop Runtime 10. Les installateurs EXE et MSI installent la même application. Choisissez un seul format ou extrayez le ZIP portable. Sauvegardez vos données et vérifiez SHA256SUMS.txt avant mise à jour. Le serveur et le service restent facultatifs.
+
+          Windows x64 · .NET Desktop Runtime 10. Choose either installer or extract the portable ZIP. Back up your data and check SHA256SUMS.txt before updating. The server and service remain optional.
+
+          [Guide français](https://github.com/DupeHards/LinkShare/blob/v1.0.0-rc.1/LISEZMOI.md) · [English guide](https://github.com/DupeHards/LinkShare/blob/v1.0.0-rc.1/LISEZMOI.en.md)
+          NOTES
+          gh release create v1.0.0-rc.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "LinkShare 1.0 RC1 · Windows x64" --notes-file notes.md "$base.exe" "$base.msi" "$base.zip" SHA256SUMS.txt
+          gh release view v1.0.0-rc.1 --repo "$GITHUB_REPOSITORY" --json url,isPrerelease,assets

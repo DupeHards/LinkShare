@@ -101,8 +101,25 @@
     <TextBlock x:Name="ContextLabel" Foreground="#64E5CB" FontSize="13"/>
     <TextBlock x:Name="TitleLabel" FontSize="32" FontWeight="SemiBold" Margin="0,4,0,20"/>
    </StackPanel>
+   <Button x:Name="CancelCopy" DockPanel.Dock="Bottom" Content="{DynamicResource CancelCopyText}" Visibility="Collapsed" Click="StopCopy"/>
    <TextBlock DockPanel.Dock="Bottom" x:Name="Incoming" Foreground="#64E5CB" TextWrapping="Wrap" Margin="0,8,0,0"/>
    <Grid>
+    <ScrollViewer x:Name="Updates" VerticalScrollBarVisibility="Auto">
+     <StackPanel>
+      <Border Background="#1A2438" Padding="20" CornerRadius="12">
+       <StackPanel>
+        <TextBlock FontSize="20" FontWeight="SemiBold" Text="LinkShare 1.0.0-rc.1  ·  Windows x64"/>
+        <TextBlock Text="{DynamicResource UpdateInfo}" Foreground="#F6CB80" TextWrapping="Wrap" Margin="0,10,0,15"/>
+        <Button HorizontalAlignment="Left" Background="#3159BF" Content="{DynamicResource OpenReleases}" Click="OpenReleases"/>
+       </StackPanel>
+      </Border>
+      <TextBlock Text="SHA-256" Margin="0,22,0,8" FontSize="19" FontWeight="SemiBold"/>
+      <TextBlock Text="{DynamicResource CheckInfo}" TextWrapping="Wrap"/>
+      <TextBox x:Name="ExpectedHash" MaxLength="64" TextChanged="ClearHashResult"/>
+      <Button x:Name="VerifyButton" HorizontalAlignment="Left" Margin="0,10" Content="{DynamicResource VerifyText}" Click="VerifyUpdate"/>
+      <TextBlock x:Name="HashResult" TextWrapping="Wrap" Foreground="#64E5CB"/>
+     </StackPanel>
+    </ScrollViewer>
     <ScrollViewer x:Name="Center" VerticalScrollBarVisibility="Auto">
      <StackPanel x:Name="CenterControls">
       <TextBlock Text="{DynamicResource CInfo}" TextWrapping="Wrap" Foreground="#B6C7E4"/>
