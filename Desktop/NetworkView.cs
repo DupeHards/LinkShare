@@ -44,6 +44,8 @@ public partial class MainWindow
         {
             identity ??= LoadIdentity();
             network = new PeerNetwork(identity,networkFolder);
+            network.RequestFolder = AskFolder;
+            network.Receiving = ReceiveStatus;
             Toggle.Content = "Désactiver";
             PairPanel.IsEnabled = true;
             MyCode.Text = network.Code;

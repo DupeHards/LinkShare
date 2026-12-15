@@ -1,4 +1,14 @@
-# Utiliser LinkShare 0.2
+# Utiliser LinkShare 0.3
+
+## Envoyer directement des fichiers et des dossiers
+
+1. Utiliser la v0.3 sur chaque PC et associer les postes dans Réseau comme décrit ci-dessous.
+2. Dans Envoi direct, déposer la sélection dans la zone bleue ou utiliser les boutons Fichiers et Dossier. Tout le contenu des dossiers est inclus, y compris les fichiers cachés.
+3. Cocher un ou plusieurs postes associés et cliquer sur Envoyer. LinkShare calcule les empreintes SHA-256, puis propose la sélection à chaque poste. Les chemins relatifs, tailles et empreintes sont communiqués au poste associé avant acceptation.
+4. Chaque destinataire dispose de trois minutes pour accepter et choisir un dossier. Refuser ou annuler ne bloque pas les autres postes. Un seul envoi entrant est traité à la fois sur chaque PC.
+5. Suivre la progression, le débit moyen et le temps restant par poste. La confirmation finale indique que tous les fichiers ont été vérifiés et enregistrés dans un nouveau sous-dossier LinkShare daté. Si la confirmation se perd, vérifier le dossier avant de relancer.
+
+Les lots sont limités à 10 000 éléments, 64 niveaux et 4 Mio de métadonnées. Les liens, jonctions et chemins en double sont refusés. Quatre destinataires au maximum sont servis en parallèle. Après une coupure, relancer le lot. Un arrêt brutal peut laisser un dossier .partial. Les données reçues ne sont jamais ouvertes automatiquement.
 
 ## Associer deux postes
 
@@ -25,7 +35,7 @@ Les données sont locales et en clair. Les filtres clients ne constituent pas un
 
 Partages locaux affiche les partages de dossiers du PC courant hors partages spéciaux. Selon les droits Windows, la liste détaillée peut être inaccessible.
 
-Dans Transferts, déposer des fichiers individuels, puis choisir un dossier existant comme `\\serveur\partage`. Vérifier le chemin et cliquer sur Copier sans écraser. Les droits de la session Windows s'appliquent. Une interruption brutale peut laisser un fichier .partial.
+Dans Copie SMB, déposer des fichiers individuels, puis choisir un dossier existant comme `\\serveur\partage`. Vérifier le chemin et cliquer sur Copier sans écraser. Les droits de la session Windows s'appliquent. Une interruption brutale peut laisser un fichier .partial.
 
 ## Validation sur deux postes
 

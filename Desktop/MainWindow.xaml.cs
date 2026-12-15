@@ -10,7 +10,7 @@ public partial class MainWindow : Window
 {
     readonly Inventory inventory;
     readonly ObservableCollection<string> queue = [];
-    readonly string[] pages = ["Postes", "Clients et sites", "Partages locaux", "Transferts", "Réseau"];
+    readonly string[] pages = ["Postes", "Clients et sites", "Partages locaux", "Copie SMB", "Réseau", "Envoi direct"];
     record Group(string Client, string Site, int Count);
     Group? filter;
     bool busy;
@@ -26,7 +26,7 @@ public partial class MainWindow : Window
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LinkShare");
             var window = new MainWindow(new Inventory(folder),folder);
             if (!smoke) return app.Run(window);
-            foreach (int i in new[] { 0, 1, 3, 4 })
+            foreach (int i in new[] { 0, 1, 3, 4, 5 })
             {
                 window.Nav.SelectedIndex = i;
                 window.Measure(new Size(1100,740));
@@ -53,9 +53,10 @@ public partial class MainWindow : Window
         InitializeComponent();
         Computer.Text = Host.Text = Environment.MachineName;
         Queue.ItemsSource = queue;
+        Shipping.ItemsSource = shipment;
         Nav.ItemsSource = pages;
         Nav.SelectedIndex = 0;
-        Closing += (_, e) => { if (busy) { e.Cancel = true; Info("Copie en cours."); } };
+        Closing += (_, e) => { if (busy || sending || receiving) { e.Cancel = true; Info("Transfert en cours."); } };
     }
 
     void Info(string text) => MessageBox.Show(this, text, "LinkShare");
@@ -64,7 +65,7 @@ public partial class MainWindow : Window
     {
         int i = Nav.SelectedIndex;
         if (i < 0) return;
-        FrameworkElement[] views = [Machines, Sites, Shares, Files, NetworkView];
+        FrameworkElement[] views = [Machines, Sites, Shares, Files, NetworkView, Direct];
         foreach (var view in views) view.Visibility = view == views[i] ? Visibility.Visible : Visibility.Collapsed;
         TitleLabel.Text = pages[i];
         ContextLabel.Text = i switch {
@@ -72,8 +73,10 @@ public partial class MainWindow : Window
             0 or 1 => "INVENTAIRE LOCAL",
             2 => Environment.MachineName + "   /   LECTURE SEULE",
             4 => "LINKSHARE   /   CONNEXIONS",
+            5 => "POSTES ASSOCIÉS   /   TLS",
             _ => "COPIE DE FICHIERS" };
         if (i == 2) RefreshShares(sender, e);
+        if (i == 5 && !sending) RefreshRecipients();
         if (i < 2) Reload();
     }
 

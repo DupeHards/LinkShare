@@ -44,6 +44,8 @@ try
 }
 finally { dir.Delete(true); }
 
+await DirectTests.Run();
+if (args.Contains("--files-only")) return;
 var left = Directory.CreateTempSubdirectory();
 var right = Directory.CreateTempSubdirectory();
 try
@@ -65,6 +67,24 @@ try
     two.Trust("localhost",one.Code);
     Check(await one.Online(peer,two.LocalPort),"Présence TLS mutuelle");
     Check(await two.Online(two.Peers.Single(),one.LocalPort),"Présence par DNS");
+    string sample = Path.Combine(left.FullName,"Exemple.txt");
+    File.WriteAllText(sample,"LinkShare v0.3");
+    var offer = await Parcel.Prepare([sample]);
+    var destination = right.CreateSubdirectory("inbox").FullName;
+    two.RequestFolder = (_,_) => Task.FromResult<string?>(null);
+    try { await one.Send(peer,offer,_=>{},two.LocalPort); throw new Exception("Refus ignoré"); }
+    catch (IOException e) when (e.Message == "Envoi refusé") { Check(!Directory.EnumerateFileSystemEntries(destination).Any(),"Offre refusée"); }
+    two.RequestFolder = (_,_) => Task.FromResult<string?>(destination);
+    using var thirdIdentity = PeerNetwork.Generate();
+    var thirdFolder = left.CreateSubdirectory("third").FullName;
+    using var third = new PeerNetwork(thirdIdentity,thirdFolder,true);
+    third.Trust("127.0.0.1",one.Code);
+    one.Trust("localhost",third.Code);
+    third.RequestFolder = (_,_) => Task.FromResult<string?>(thirdFolder);
+    await Task.WhenAll(one.Send(peer,offer,_=>{},two.LocalPort),
+        one.Send(one.Peers.Single(p=>p.Code==third.Code),offer,_=>{},third.LocalPort));
+    Check(File.ReadAllText(Directory.GetFiles(thirdFolder,"Exemple.txt",SearchOption.AllDirectories).Single()) == "LinkShare v0.3","Deux destinataires simultanés");
+    Check(File.ReadAllText(Directory.GetFiles(destination,"Exemple.txt",SearchOption.AllDirectories).Single()) == "LinkShare v0.3","Envoi direct TLS et accusé de réception");
     using var other = PeerNetwork.Generate();
     using var impostor = new PeerNetwork(other,right.FullName,true);
     Check(!await one.Online(peer,impostor.LocalPort),"Certificat remplacé refusé");

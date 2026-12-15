@@ -181,13 +181,84 @@ public sealed class PeerNetwork : IDisposable
             },limit.Token);
             var buffer = new byte[8];
             await tls.ReadExactlyAsync(buffer,limit.Token);
-            if (buffer.AsSpan().SequenceEqual("LS2-PING"u8) && Valid(tls.RemoteCertificate,null))
+            if (!Valid(tls.RemoteCertificate,null)) return;
+            if (buffer.AsSpan().SequenceEqual("LS3-SEND"u8))
+                await ReceiveParcel(tls,limit);
+            else if (buffer.AsSpan().SequenceEqual("LS2-PING"u8))
                 await tls.WriteAsync("LS2-PONG"u8.ToArray(),limit.Token);
         }
         catch (Exception e) when (e is IOException or SocketException or AuthenticationException
             or OperationCanceledException or ObjectDisposedException or System.ComponentModel.Win32Exception) { Console.Error.WriteLine(e.Message); }
         finally { slots.Release(); }
     }
+
+    public Func<Peer,Parcel,Task<string?>>? RequestFolder { get; set; }
+    public Action<string,bool>? Receiving { get; set; }
+    readonly SemaphoreSlim incoming = new(1);
+
+    async Task ReceiveParcel(SslStream tls,CancellationTokenSource limit)
+    {
+        var token = limit.Token;
+        if (RequestFolder == null || !incoming.Wait(0))
+        {
+            await tls.WriteAsync(new byte[]{2},token);
+            return;
+        }
+        bool accepted = false;
+        try
+        {
+            limit.CancelAfter(TimeSpan.FromSeconds(30));
+            var parcel = await Parcel.ReadOffer(tls,token);
+            if (!peers.TryGetValue(Id(tls.RemoteCertificate!),out var peer)) return;
+            limit.CancelAfter(TimeSpan.FromMinutes(3));
+            var folder = await RequestFolder(peer,parcel).WaitAsync(token);
+            if (!Valid(tls.RemoteCertificate,null)) return;
+            if (folder == null) { await tls.WriteAsync(new byte[]{0},token); return; }
+            accepted = true;
+            Receiving?.Invoke("Réception de " + peer.Address,true);
+            limit.CancelAfter(TimeSpan.FromSeconds(60));
+            await tls.WriteAsync(new byte[]{1},token);
+            var path = await parcel.MoveData(tls,folder,m => Receiving?.Invoke(peer.Address+" · "+m,true),
+                limit,() => Valid(tls.RemoteCertificate,null));
+            Receiving?.Invoke("Réception vérifiée · "+path,false);
+            accepted = false;
+            await tls.WriteAsync(new byte[]{1},token);
+        }
+        catch (Exception ex)
+        {
+            if (accepted) Receiving?.Invoke("Réception interrompue · "+ex.Message,false);
+        }
+        finally { incoming.Release(); }
+    }
+
+    public async Task Send(Peer peer, Parcel parcel, Action<string> report, int port = Port)
+    {
+        if (!peers.TryGetValue(peer.Code,out var saved) || saved != peer) throw new IOException("Poste non associé.");
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(stop.Token);
+        limit.CancelAfter(TimeSpan.FromSeconds(15));
+        using var client = new TcpClient();
+        await client.ConnectAsync(peer.Address,port,limit.Token);
+        using var tls = new SslStream(client.GetStream(),false,(_,c,_,_) => Valid(c,peer.Code),
+            (_,_,_,_,_) => certificate);
+        await tls.AuthenticateAsClientAsync(ClientOptions(peer),limit.Token);
+        await tls.WriteAsync("LS3-SEND"u8.ToArray(),limit.Token);
+        await parcel.Offer(tls,limit.Token);
+        report("En attente d’accord");
+        limit.CancelAfter(TimeSpan.FromSeconds(190));
+        var reply = new byte[1];
+        await tls.ReadExactlyAsync(reply,limit.Token);
+        if (reply[0] != 1) throw new IOException(reply[0] == 0 ? "Envoi refusé" : "Destinataire occupé");
+        limit.CancelAfter(TimeSpan.FromSeconds(60));
+        await parcel.MoveData(tls,null,m => report(m.ToString()),limit,() => Valid(tls.RemoteCertificate,peer.Code));
+        await tls.ReadExactlyAsync(reply,limit.Token);
+        if (reply[0] != 1) throw new IOException("Réception non confirmée.");
+        report("Reçu et vérifié · SHA-256");
+    }
+
+    SslClientAuthenticationOptions ClientOptions(Peer peer) => new() {
+        TargetHost = peer.Address, ClientCertificates = new() { certificate },
+        EnabledSslProtocols = Protocols, AllowTlsResume = false, AllowRenegotiation = false
+    };
 
     public async Task<bool> Online(Peer peer, int port = Port)
     {
@@ -200,10 +271,7 @@ public sealed class PeerNetwork : IDisposable
             await client.ConnectAsync(peer.Address,port,limit.Token);
             using var tls = new SslStream(client.GetStream(),false,(_,c,_,_) => Valid(c,peer.Code),
                 (_,_,_,_,_) => certificate);
-            await tls.AuthenticateAsClientAsync(new SslClientAuthenticationOptions {
-                TargetHost = peer.Address, ClientCertificates = new() { certificate },
-                EnabledSslProtocols = Protocols, AllowTlsResume = false, AllowRenegotiation = false
-            },limit.Token);
+            await tls.AuthenticateAsClientAsync(ClientOptions(peer),limit.Token);
             await tls.WriteAsync("LS2-PING"u8.ToArray(),limit.Token);
             var reply = new byte[8];
             await tls.ReadExactlyAsync(reply,limit.Token);
