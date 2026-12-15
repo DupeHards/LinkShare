@@ -13,6 +13,7 @@ Check(!Ui.UseEnglish("auto","fr-CA") && !Ui.UseEnglish("auto","fr-FR") &&
 if (args.Contains("--smb-lab")) { ShareTests.Run(true); return; }
 ShareTests.Run(false);
 DriveTests.Run();
+ClientTests.Run();
 var dir = Directory.CreateTempSubdirectory();
 try
 {

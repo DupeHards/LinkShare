@@ -1,8 +1,20 @@
-# Utiliser LinkShare 0.6
+# Utiliser LinkShare 0.7
 
 [English user guide](LISEZMOI.en.md)
 
 Extraire tous les fichiers ensemble. Lancer LinkShare.exe sous Windows x64 avec le runtime .NET Desktop 10 installé.
+
+## Clients, sites et équipements
+
+Avant la mise à jour, fermer LinkShare et sauvegarder %LOCALAPPDATA%\LinkShare. Au premier lancement, les postes de l’ancien inventaire SQLite sont copiés par client. Les modifications suivantes restent dans les nouvelles bases. Le profil Local conserve l’identité, les associations, les files et l’historique communs de la v0.6. Si ce nom existe déjà, le profil porte un suffixe.
+
+1. Dans **Clients et sites**, ajouter ou sélectionner un client puis choisir **Ouvrir le client**. Vérifier son nom dans la barre latérale. Le changement arrête le réseau. Réactiver Réseau et associer les postes dans chaque nouveau profil.
+2. Ajouter un site, même vide. Le renommer met à jour ses équipements. Pour le retirer, déplacer d’abord ses équipements.
+3. Dans **Équipements**, saisir un site, un DNS, une IP ou un chemin SMB, un type et un libellé facultatif. Modifier le site d’une ligne pour la déplacer. Pour un partage, **Préparer le montage** remplit la page Lecteurs réseau.
+4. Combiner mots-clés, site exact et type. **Tous les clients** étend la recherche. Ouvrir le client concerné avant toute modification.
+5. **Exporter JSON** enregistre uniquement les sites et équipements du client actif dans un nouveau fichier en clair. Pour importer, ouvrir ou créer un client du même nom. Les lignes identiques sont ignorées. Une adresse en conflit sur le même site annule toute la fusion. Protéger ce fichier, qui peut contenir des chemins réseau.
+
+Les profils séparent les données dans LinkShare. Une personne utilisant le même compte Windows peut ouvrir tous les profils. Les lecteurs montés restent liés à la session et les partages à la machine. La langue est commune. Les clés, associations, permissions et historiques sont exclus du JSON.
 
 ## Choisir la langue
 
@@ -12,7 +24,7 @@ Les partages, les niveaux d’autorisation, la file d’attente et les confirmat
 
 ## Déployer des lecteurs réseau
 
-1. Utiliser LinkShare 0.6 dans la session Windows habituelle de chaque utilisateur. Un lecteur monté dans une session élevée peut être invisible dans l’Explorateur standard. Pour un déploiement distant, activer Réseau et associer les postes. Pour ce PC seul, le réseau LinkShare peut rester désactivé.
+1. Utiliser LinkShare 0.7 dans la session Windows habituelle de chaque utilisateur. Un lecteur monté dans une session élevée peut être invisible dans l’Explorateur standard. Pour un déploiement distant, activer Réseau et associer les postes. Pour ce PC seul, le réseau LinkShare peut rester désactivé.
 2. Dans **Lecteurs réseau**, saisir un chemin comme `\\serveur\equipe` ou le copier depuis Partages locaux. Chaque destination doit pouvoir joindre le serveur et disposer des droits SMB et NTFS nécessaires. Aucun mot de passe n’est transmis par LinkShare.
 3. Choisir une lettre de D à Z ou laisser le champ vide. L’attribution automatique réutilise le même montage ou cherche une lettre libre de Z à D sur chaque cible. Cocher **Reconnecter à l’ouverture de session** pour mémoriser le lecteur dans le profil Windows.
 4. Sélectionner ce PC ou plusieurs postes associés, puis **Monter**. Vérifier la liste dans la barre de confirmation. Chaque utilisateur distant valide le partage et la lettre avant modification. Les résultats s’affichent par poste. Un conflit laisse le lecteur existant intact. Pour changer la persistance, déconnecter puis remonter.
@@ -33,7 +45,7 @@ La file par poste et les résultats sont conservés dans %LOCALAPPDATA%\LinkShar
 
 ## Piloter les transferts directs
 
-Installer la v0.6 sur chaque poste. Les identités et associations existantes restent valables. La copie SMB conserve son fonctionnement propre.
+Installer la v0.7 sur chaque poste. Les associations existantes restent dans le profil Local. La copie SMB conserve son fonctionnement propre.
 
 - **File** — Pendant un envoi, préparer une autre sélection et cliquer sur Ajouter à la file. Le compteur affiche les prochains lots. Les lots partent dans leur ordre d'ajout, avec quatre destinataires simultanés par lot. La file reste en mémoire pendant la session.
 - **Pause** — Suspendre les données sortantes et les lots suivants. Reprendre conserve la session TLS. Les demandes d'accord, la préparation et la vérification finale continuent.
@@ -45,7 +57,7 @@ Installer la v0.6 sur chaque poste. Les identités et associations existantes re
 
 ## Envoyer directement des fichiers et des dossiers
 
-1. Utiliser la v0.6 sur chaque PC et associer les postes dans Réseau comme décrit ci-dessous.
+1. Utiliser la v0.7 sur chaque PC et associer les postes dans Réseau comme décrit ci-dessous.
 2. Dans Envoi direct, déposer la sélection dans la zone bleue ou utiliser les boutons Fichiers et Dossier. Tout le contenu des dossiers est inclus, y compris les fichiers cachés.
 3. Cocher un ou plusieurs postes associés et cliquer sur Envoyer. LinkShare calcule les empreintes SHA-256, puis propose la sélection à chaque poste. Les chemins relatifs, tailles et empreintes sont communiqués au poste associé avant acceptation.
 4. Chaque destinataire dispose de 170 secondes pour accepter et choisir un dossier. Refuser ou annuler ne bloque pas les autres postes. Un seul envoi entrant est traité à la fois sur chaque PC.
@@ -62,17 +74,7 @@ Les lots sont limités à 10 000 éléments, 64 niveaux et 4 Mio de métadonnée
 
 La découverte diffuse une empreinte publique stable en clair toutes les cinq secondes sur UDP 47826. Le réseau peut ainsi reconnaître cette instance. Les annonces expirent après 16 secondes. Le contrôle de présence utilise TCP 47826 dans les deux sens, TLS 1.2 ou 1.3 et deux certificats dont les empreintes sont vérifiées. Il ne donne aucun droit sur les fichiers. En cas d'échec, vérifier l'adresse, les codes, les routes et les règles de pare-feu des profils concernés. La découverte ne traverse généralement pas les routeurs.
 
-Chaque profil Windows conserve sa clé protégée par Windows dans identity.bin et ses associations dans peers.json, dans le dossier LinkShare des données locales. Les associations sont communes aux clients de ce profil. Pour changer d'adresse, associer le même code à la nouvelle adresse. En cas de renouvellement du certificat (validité de cinq ans), désactiver le réseau, sauvegarder puis retirer identity.bin, relancer et refaire les associations sur les autres postes après révocation de l'ancien code.
-
-Fermer la v0.1 avant le premier démarrage. Conserver une copie du dossier %LOCALAPPDATA%\LinkShare avant de changer de version.
-
-## Inventaire
-
-Au premier démarrage, LinkShare importe inventaire.xml dans inventaire.db dans le même dossier. Le XML reste intact. En cas d'erreur, corriger le fichier puis relancer. Après une migration réussie, les modifications sont enregistrées uniquement dans SQLite. Revenir à la v0.1 ne récupère donc pas les modifications ultérieures.
-
-Dans Postes, remplir le client, le site et le nom DNS ou l'adresse IP. Pour changer de site, ouvrir Clients et sites et double-cliquer sur la ligne souhaitée. Tous les postes retire le filtre. Retirer une ligne modifie uniquement l'inventaire local.
-
-Les données sont locales et en clair. Les filtres clients ne constituent pas une séparation des droits.
+Chaque client conserve sa clé protégée par Windows dans identity.bin et ses associations dans peers.json. Pour changer d'adresse, associer le même code à la nouvelle adresse. En cas de renouvellement du certificat (validité de cinq ans), désactiver le réseau, sauvegarder puis retirer identity.bin, relancer et refaire les associations sur les autres postes après révocation de l'ancien code.
 
 ## Partages et copies
 

@@ -8,11 +8,11 @@ namespace LinkShare;
 
 public partial class MainWindow : Window
 {
-    readonly Inventory inventory;
+    readonly Clients clients;
+    readonly string rootFolder;
     readonly ObservableCollection<string> queue = [];
-    string[] pages => [Ui.Pick("Postes", "Computers"), Ui.Pick("Clients et sites", "Clients and sites"), Ui.Pick("Partages locaux", "Local shares"), Ui.Pick("Copie SMB", "SMB copy"), Ui.Pick("Réseau", "Network"), Ui.Pick("Envoi direct", "Direct transfer"), Ui.Pick("Historique", "History"), Ui.Pick("Lecteurs réseau","Network drives")];
-    record Group(string Client, string Site, int Count);
-    Group? filter;
+    string[] pages => [Ui.Pick("Équipements", "Equipment"), Ui.Pick("Clients et sites", "Clients and sites"), Ui.Pick("Partages locaux", "Local shares"), Ui.Pick("Copie SMB", "SMB copy"), Ui.Pick("Réseau", "Network"), Ui.Pick("Envoi direct", "Direct transfer"), Ui.Pick("Historique", "History"), Ui.Pick("Lecteurs réseau","Network drives")];
+    record Group(string Site, int Count);
     bool busy;
 
     [STAThread]
@@ -52,12 +52,21 @@ public partial class MainWindow : Window
                 if ((string)window.SendButton.Content != Ui.Pick("Envoyer","Send") ||
                     (string)window.Nav.Items[2] != Ui.Pick("Partages locaux","Local shares"))
                     throw new Exception("Language switch failed");
+                foreach (var size in new[] { new Size(1040,680), new Size(1165,782) })
                 foreach (int i in new[] { 0, 1, 2, 3, 4, 5, 6, 7 })
                 {
                     window.Nav.SelectedIndex = i;
-                    window.Measure(new Size(1100,740));
-                    window.Arrange(new Rect(0,0,1100,740));
-                    window.UpdateLayout();
+                    var content = (FrameworkElement)window.Content;
+                    content.Measure(size);
+                    content.Arrange(new Rect(size));
+                    content.UpdateLayout();
+                    if (i == 7)
+                    {
+                        var targetPosition = window.TargetHeading.TranslatePoint(new Point(),window.Drives);
+                        var second = window.MappingHeading.TranslatePoint(new Point(),window.Drives);
+                        if (targetPosition.X + window.TargetHeading.ActualWidth > second.X || second.X == 0)
+                            throw new Exception($"Overlapping drive headings {targetPosition.X} {window.TargetHeading.ActualWidth} {second.X}");
+                    }
                     if (i == 7 && (window.Drives.Visibility != Visibility.Visible ||
                         (string)window.Remember.Content != Ui.Pick("Reconnecter à l’ouverture de session","Reconnect at sign-in")))
                         throw new Exception("Drive page localization failed");
@@ -82,13 +91,16 @@ public partial class MainWindow : Window
     public MainWindow(Inventory data, string folder, bool smoke)
     {
         testing = smoke;
-        inventory = data;
-        networkFolder = folder;
-        history = new History(folder);
-        driveQueue = new DriveQueue(folder);
+        rootFolder = folder;
+        clients = new Clients(folder,data);
+        networkFolder = clients.Folder(clients.Active);
+        history = new History(networkFolder);
+        driveQueue = new DriveQueue(networkFolder);
         Closed += (_,_) => { decision?.TrySetResult(false); StopNetwork(); };
         InitializeComponent();
-        Computer.Text = Host.Text = Environment.MachineName;
+        Shares.SetFolder(networkFolder);
+        Computer.Text = Environment.MachineName;
+        UpdateClientBadge();
         Queue.ItemsSource = queue;
         Shipping.ItemsSource = shipment;
         CheckLanguage();
@@ -108,8 +120,7 @@ public partial class MainWindow : Window
         TitleLabel.Text = pages[i];
         ContextLabel.Text = i switch {
             7 => Ui.Pick("DÉPLOIEMENT SMB   /   SESSION WINDOWS","SMB DEPLOYMENT   /   WINDOWS SESSION"),
-            0 when filter != null => filter.Client + "   /   " + filter.Site,
-            0 or 1 => Ui.Pick("INVENTAIRE LOCAL", "LOCAL INVENTORY"),
+            0 or 1 => Ui.Pick("CLIENT ACTIF   /   ", "ACTIVE CLIENT   /   ")+clients.Active.Name,
             2 => Ui.Pick("ADMINISTRATION SMB","SMB MANAGEMENT"),
             4 => Ui.Pick("LINKSHARE   /   CONNEXIONS", "LINKSHARE   /   CONNECTIONS"),
             5 => Ui.Pick("POSTES ASSOCIÉS   /   TLS", "PAIRED COMPUTERS   /   TLS"),
@@ -120,54 +131,6 @@ public partial class MainWindow : Window
         if (i == 6) ShowHistory();
         if (i == 7) RefreshDrives(sender,e);
         if (i < 2) Reload();
-    }
-
-    void Reload()
-    {
-        var all = inventory.All();
-        var rows = all.Where(s => filter == null ||
-            (Same(filter.Client,s.Client) && Same(filter.Site,s.Site))).ToList();
-        Stations.ItemsSource = rows;
-        CountLabel.Text = rows.Count == 0 ? Ui.Pick("Aucun poste sur cette vue.", "No computers in this view.") : Ui.Pick($"{rows.Count} poste(s)", $"{rows.Count} computers");
-        Groups.ItemsSource = all.GroupBy(s => (s.Client.ToUpperInvariant(),s.Site.ToUpperInvariant()))
-            .Select(g => new Group(g.First().Client,g.First().Site,g.Count())).ToList();
-    }
-
-    static bool Same(string a, string b) => string.Equals(a,b,StringComparison.OrdinalIgnoreCase);
-
-    void SelectGroup(Group? group)
-    {
-        filter = group;
-        Client.Text = group?.Client ?? "";
-        Site.Text = group?.Site ?? "";
-        Nav.SelectedIndex = 0;
-        Navigate(this, new RoutedEventArgs());
-    }
-
-    void Reset(object sender, RoutedEventArgs e) => SelectGroup(null);
-    void Choose(object sender, RoutedEventArgs e)
-    {
-        if (Groups.SelectedItem is Group group) SelectGroup(group);
-    }
-
-    void Add(object sender, RoutedEventArgs e)
-    {
-        try
-        {
-            var s = new Station(Client.Text.Trim(), Site.Text.Trim(), Host.Text.Trim());
-            inventory.Add(s);
-            SelectGroup(new(s.Client, s.Site, 1));
-            Host.Clear();
-        }
-        catch (Exception ex) { Info(ex.Message); }
-    }
-
-    async void Remove(object sender, RoutedEventArgs e)
-    {
-        if (Stations.SelectedItem is not Station s) { Info(Ui.Pick("Sélectionnez un poste.", "Select a computer.")); return; }
-        if (!await Confirm(Ui.Pick($"Retirer {s.Host} de {s.Client} / {s.Site} ?", $"Remove {s.Host} from {s.Client} / {s.Site}?"))) return;
-        try { inventory.Remove(s); Reload(); }
-        catch (Exception ex) { Info(ex.Message); }
     }
 
     void Enqueue(IEnumerable<string> paths)

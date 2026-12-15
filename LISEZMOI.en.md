@@ -1,4 +1,4 @@
-# LinkShare 0.6 user guide
+# LinkShare 0.7 user guide
 
 [Français](LISEZMOI.md)
 
@@ -6,9 +6,21 @@ Run LinkShare.exe from the extracted folder on Windows x64 with the .NET 10 Desk
 
 Share administration, permission levels, pending batches and confirmations appear in the main window. Windows file pickers and system messages follow your system settings.
 
+## Clients, sites and equipment
+
+Close LinkShare and back up %LOCALAPPDATA%\LinkShare before upgrading. The first launch copies computers from the legacy SQLite inventory into separate client databases. Later edits stay in the new databases. The Local profile retains the shared 0.6 identity, pairings, queues and history. Its name gets a suffix if Local already exists.
+
+1. In **Clients and sites**, add or select a client and open it. Check the active name in the sidebar. Switching stops networking. Enable networking and pair computers again in each new profile.
+2. Add a site even if it is empty. Renaming updates its equipment. Move all equipment before removing a site.
+3. In **Equipment**, enter a site, DNS name, IP or SMB path, type and optional label. Change a row’s site to move it. For shares, prepare the mapping to fill in the Network drives page.
+4. Combine search terms with an exact site and a type filter. Select **All clients** to broaden the search. Open the relevant client before editing.
+5. Export JSON to a new file to save only the active client’s sites and equipment. To import, open or create a client with the same name. Identical rows are skipped. Conflicting addresses at the same site cancel the entire merge. Protect the plain text file as it may contain network paths.
+
+Profiles separate data within LinkShare. Anyone using the same Windows account can open any profile. Mapped drives belong to the session and shares belong to the machine. Language is shared. JSON excludes keys, pairings, permissions and history.
+
 ## Deploy network drives
 
-1. Run LinkShare 0.6 in each user's normal Windows session. Drives mapped in an elevated session may be invisible in regular Explorer. For remote deployment, enable networking and pair the computers. Local mapping works with LinkShare networking disabled.
+1. Run LinkShare 0.7 in each user's normal Windows session. Drives mapped in an elevated session may be invisible in regular Explorer. For remote deployment, enable networking and pair the computers. Local mapping works with LinkShare networking disabled.
 2. Open **Network drives** and enter a path such as `\\server\team`, or copy one from Local shares. Each target must be able to reach the SMB server with its own share and NTFS permissions. LinkShare does not send passwords.
 3. Pick D through Z or leave the letter blank. Automatic assignment reuses the same mapping or searches from Z down to D on each target. Select **Reconnect at sign-in** to save the mapping in the Windows profile.
 4. Select this computer or multiple paired computers, click **Map drive** and check the inline confirmation. Each remote user approves the share and letter before any change. Check each result. Conflicts preserve existing drives. Disconnect and remap to change persistence.
@@ -39,7 +51,7 @@ The per-computer queue and results are stored in %LOCALAPPDATA%\LinkShare\drives
 
 ## Send files and folders directly
 
-1. Use version 0.6 on both computers and pair them as described below.
+1. Use version 0.7 on both computers and pair them as described below.
 2. In **Direct transfer**, drop items onto the blue area or use **Files** and **Folder**. Folders include hidden files.
 3. Select paired recipients and click **Send**. LinkShare calculates SHA-256 hashes and sends relative paths, sizes and hashes before approval.
 4. Each recipient has 170 seconds to accept and choose a destination. Refusing does not affect other recipients. Each computer handles one incoming batch at a time.
@@ -56,13 +68,7 @@ Each batch supports 10,000 entries, 64 levels and 4 MiB of metadata. Links, junc
 
 Discovery broadcasts a stable public fingerprint in clear text every five seconds on UDP 47826. This makes the instance recognizable. Entries expire after 16 seconds and usually stay within the subnet. Presence checks use TCP 47826 in both directions and TLS 1.2 or 1.3 with pinned certificates. Pairing grants no file permissions. Check addresses, codes, routes and firewall profiles if needed.
 
-Windows protects the profile key in identity.bin. Associations in peers.json apply across all clients in that profile. Pair the same code again to change its address. To renew a five-year certificate, disable networking, back up and remove identity.bin, restart, revoke the old identity and pair again.
-
-## Inventory
-
-The first launch imports inventaire.xml into inventaire.db in the same directory. The original XML stays intact. If import fails, fix the XML and restart. Changes after import are stored only in SQLite and will not appear in version 0.1.
-
-Under **Computers**, enter a client, site and DNS name or IP. Double-click a site in **Clients and sites** to filter the list. **All computers** clears the filter. Removing a row affects only the local inventory. Data is stored locally in plain text. Client filters do not isolate access.
+Windows protects the profile key in identity.bin. Each client has its own peers.json. Pair the same code again to change its address. To renew a five-year certificate, disable networking, back up and remove identity.bin, restart, revoke the old identity and pair again.
 
 ## Shares and copying
 

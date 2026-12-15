@@ -8,7 +8,7 @@ namespace LinkShare;
 
 public partial class MainWindow
 {
-    readonly string networkFolder;
+    string networkFolder;
     PeerNetwork? network;
     X509Certificate2? identity;
     record Row(string Address, string Code, string State, bool Trusted)
@@ -44,10 +44,13 @@ public partial class MainWindow
         {
             identity ??= LoadIdentity();
             network = new PeerNetwork(identity,networkFolder);
-            network.DriveApproval = AskDrive;
-            network.RequestFolder = AskFolder;
-            network.Receiving = ReceiveStatus;
-            network.Received = (peer,parcel,result) => Dispatcher.InvokeAsync(() => Record(Ui.Pick("Réception", "Received"),peer,parcel,result));
+            var session = network;
+            network.DriveApproval = (peer,request,token) => session == network ? AskDrive(peer,request,token) : Task.FromResult(new DriveResult(DriveStatus.Canceled));
+            network.RequestFolder = (peer,parcel) => session == network ? AskFolder(peer,parcel) : Task.FromResult<string?>(null);
+            network.Receiving = (message,active) => { if (network == session) ReceiveStatus(message,active); };
+            network.Received = (peer,parcel,result) => Dispatcher.InvokeAsync(() => {
+                if (session == network) Record(Ui.Pick("Réception", "Received"),peer,parcel,result);
+            });
             Toggle.Content = Ui.Pick("Désactiver", "Disable");
             PairPanel.IsEnabled = true;
             MyCode.Text = network.Code;

@@ -37,6 +37,27 @@ public partial class MainWindow
     static void SetLabels()
     {
         var labels = Application.Current.Resources;
+        labels["Assets"] = Ui.Pick("Équipements","Equipment");
+        labels["AssetAddress"] = Ui.Pick("DNS, IP ou partage SMB","DNS, IP or SMB share");
+        labels["AssetType"] = Ui.Pick("Type · PC, NAS, serveur…","Type · PC, NAS, server…");
+        labels["AssetLabel"] = Ui.Pick("Libellé","Label");
+        labels["AssetUpdate"] = Ui.Pick("Modifier la sélection","Update selected");
+        labels["SearchTitle"] = Ui.Pick("Rechercher dans l’inventaire","Search inventory");
+        labels["SiteFilter"] = Ui.Pick("Site exact","Exact site");
+        labels["TypeFilter"] = Ui.Pick("Filtrer par type","Filter by type");
+        labels["AllClients"] = Ui.Pick("Tous les clients","All clients");
+        labels["ClearFilters"] = Ui.Pick("Effacer les filtres","Clear filters");
+        labels["UseShare"] = Ui.Pick("Préparer le montage","Prepare mapping");
+        labels["OpenClient"] = Ui.Pick("Ouvrir le client","Open client");
+        labels["ClientName"] = Ui.Pick("Nom du client","Client name");
+        labels["RenameActive"] = Ui.Pick("Renommer le client actif","Rename active client");
+        labels["SiteName"] = Ui.Pick("Site du client actif","Active client site");
+        labels["Rename"] = Ui.Pick("Renommer","Rename");
+        labels["DeleteSite"] = Ui.Pick("Retirer","Remove");
+        labels["ConfigHint"] = Ui.Pick("Client actif uniquement · sites, équipements et chemins SMB. Les identités, droits et associations restent sur ce PC.",
+            "Active client only · sites, equipment and SMB paths. Identities, permissions and pairings stay on this PC.");
+        labels["ImportClient"] = Ui.Pick("Importer JSON","Import JSON");
+        labels["ExportClient"] = Ui.Pick("Exporter JSON","Export JSON");
         labels["DriveLetter"] = Ui.Pick("Lettre · vide = auto","Letter · blank = auto");
         labels["DriveUnc"] = Ui.Pick(@"Partage SMB · \\serveur\partage",@"SMB share · \\server\share");
         labels["DriveRemember"] = Ui.Pick("Reconnecter à l’ouverture de session","Reconnect at sign-in");
@@ -134,7 +155,8 @@ public partial class MainWindow
 
     void SetLanguage(string code)
     {
-        Ui.Save(networkFolder,code);
+        Ui.Save(rootFolder,code);
+        UpdateClientBadge();
         SetLabels();
         CheckLanguage();
         var index = Nav.SelectedIndex;

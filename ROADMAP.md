@@ -2,6 +2,8 @@
 
 L'objectif est de transférer des fichiers et d'administrer les partages SMB de plusieurs clients et sites depuis Windows. La v0.3 introduit l'envoi direct entre postes associés. La v0.5 ajoute la gestion des partages du poste local.
 
+La v0.7 sépare les inventaires, associations et historiques par client. Elle permet de rechercher dans plusieurs sites et d’échanger les sites et équipements par JSON. Les droits Windows restent gérés par Windows.
+
 ## Versions
 
 | Version | Objectif et critères de validation |

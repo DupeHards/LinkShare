@@ -11,7 +11,13 @@ namespace LinkShare;
 
 public partial class SharePanel : System.Windows.Controls.UserControl
 {
-    readonly string storage = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"LinkShare","SMB");
+    string storage = "";
+    public void SetFolder(string folder)
+    {
+        storage = Path.Combine(folder,"SMB");
+        New(this,new RoutedEventArgs());
+        Names.ItemsSource = null;
+    }
     string Catalog => Path.Combine(storage,"catalogue.json");
     ShareSnapshot? selected;
     Permission LevelValue => (Permission)Level.SelectedIndex;

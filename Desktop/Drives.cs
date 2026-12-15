@@ -5,7 +5,7 @@ namespace LinkShare;
 
 public partial class MainWindow
 {
-    readonly DriveQueue driveQueue;
+    DriveQueue driveQueue;
     static readonly Peer Here = new(Environment.MachineName,"local");
     HashSet<string> available = new();
     bool mapping;

@@ -10,7 +10,7 @@ public partial class MainWindow
 {
     readonly ObservableCollection<string> shipment = [];
     bool sending, receiving;
-    readonly History history;
+    History history;
     readonly Queue<(string[] Paths,Peer[] Peers)> backlog = new();
 
     void ViewQueue(object sender,RoutedEventArgs e)

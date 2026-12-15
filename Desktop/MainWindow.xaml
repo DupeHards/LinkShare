@@ -55,7 +55,8 @@
    <DockPanel>
     <StackPanel DockPanel.Dock="Top">
      <TextBlock FontSize="26" FontWeight="SemiBold" Margin="8,0,0,4"><Run Foreground="#64E5CB">◈ </Run>LinkShare</TextBlock>
-     <TextBlock Text="ADMINISTRATION   /   0.6" FontSize="11" Foreground="#91A7CA" Margin="10,0,0,12"/>
+     <TextBlock Text="ADMINISTRATION   /   0.7" FontSize="11" Foreground="#91A7CA" Margin="10,0,0,12"/>
+     <Button Content="Client" x:Name="ActiveClient" Click="ManageClients" HorizontalAlignment="Stretch" Margin="0,0,0,8"/>
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom">
      <TextBlock Text="{DynamicResource LanguageCaption}" Foreground="#91A7CA" FontSize="11"/>
@@ -129,8 +130,8 @@
      </Border>
      <Grid Grid.Row="1" Margin="0,14,0,0">
       <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions>
-      <DockPanel Margin="0,0,12,0">
-       <TextBlock DockPanel.Dock="Top" Text="{DynamicResource DriveTargets}"/>
+      <DockPanel Grid.Column="0" Margin="0,0,12,0">
+       <TextBlock x:Name="TargetHeading" DockPanel.Dock="Top" Text="{DynamicResource DriveTargets}" TextWrapping="Wrap"/>
        <ListView x:Name="Targets" SelectionMode="Multiple" Margin="0,6">
         <ListView.ItemTemplate><DataTemplate>
          <CheckBox Foreground="#B6CBEB" Content="{Binding Label}" IsHitTestVisible="False" Focusable="False"
@@ -138,8 +139,8 @@
         </DataTemplate></ListView.ItemTemplate>
        </ListView>
       </DockPanel>
-      <DockPanel>
-       <TextBlock DockPanel.Dock="Top" Text="{DynamicResource DriveLocal}"/>
+      <DockPanel Grid.Column="1">
+       <TextBlock x:Name="MappingHeading" DockPanel.Dock="Top" Text="{DynamicResource DriveLocal}" TextWrapping="Wrap"/>
        <ListView x:Name="Mappings" SelectionChanged="SelectMapping" Margin="0,6" DisplayMemberPath="Label"/>
       </DockPanel>
      </Grid>
@@ -216,36 +217,85 @@
      </Grid>
     </DockPanel>
     <DockPanel x:Name="Machines">
-     <Border DockPanel.Dock="Top" Background="#192339" CornerRadius="12" Padding="18">
-      <Grid>
-       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-       <StackPanel><TextBlock Text="Client"/><TextBox x:Name="Client"/></StackPanel>
-       <StackPanel Grid.Column="1"><TextBlock Text="Site"/><TextBox x:Name="Site"/></StackPanel>
-       <StackPanel Grid.Column="2"><TextBlock Text="{DynamicResource UiDNSnameorIP}"/><TextBox x:Name="Host"/></StackPanel>
-       <Button Grid.Column="3" Content="{DynamicResource UiAdd}" Background="#3159BF" VerticalAlignment="Bottom" Click="Add"/>
-      </Grid>
+     <Border DockPanel.Dock="Top" Background="#192339" CornerRadius="12" Padding="14">
+      <StackPanel>
+       <UniformGrid Rows="1">
+        <StackPanel><TextBlock Text="Site"/><TextBox x:Name="Site" MaxLength="120"/></StackPanel>
+        <StackPanel><TextBlock Text="{DynamicResource AssetAddress}"/><TextBox x:Name="Host" MaxLength="340"/></StackPanel>
+        <StackPanel><TextBlock Text="{DynamicResource AssetType}"/><TextBox x:Name="Kind" Text="PC" MaxLength="60"/></StackPanel>
+        <StackPanel><TextBlock Text="{DynamicResource AssetLabel}"/><TextBox x:Name="Alias" MaxLength="240"/></StackPanel>
+       </UniformGrid>
+       <WrapPanel Margin="0,10,0,0">
+        <Button Content="{DynamicResource UiAdd}" Click="Add" Background="#3159BF"/>
+        <Button Content="{DynamicResource AssetUpdate}" Click="UpdateAsset" Margin="8,0"/>
+        <Button Content="{DynamicResource UiClear}" Click="ClearAsset"/>
+        <Button Content="{DynamicResource UiRemoveselected}" Click="Remove" Margin="8,0"/>
+       </WrapPanel>
+      </StackPanel>
      </Border>
+     <Grid DockPanel.Dock="Top" Margin="0,14,0,0">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <StackPanel><TextBlock Text="{DynamicResource SearchTitle}"/><TextBox x:Name="Query" TextChanged="SearchChanged"/></StackPanel>
+      <StackPanel Grid.Column="1"><TextBlock Text="{DynamicResource SiteFilter}"/><TextBox x:Name="BySite" TextChanged="SearchChanged"/></StackPanel>
+      <StackPanel Grid.Column="2"><TextBlock Text="{DynamicResource TypeFilter}"/><TextBox x:Name="ByType" TextChanged="SearchChanged"/></StackPanel>
+      <CheckBox Grid.Column="3" x:Name="GlobalSearch" Click="SearchChanged" Content="{DynamicResource AllClients}" Foreground="White" VerticalAlignment="Center" Margin="0,22,0,0"/>
+     </Grid>
      <DockPanel DockPanel.Dock="Bottom">
-      <Button DockPanel.Dock="Right" Content="{DynamicResource UiRemoveselected}" Click="Remove"/>
+      <Button DockPanel.Dock="Right" Content="{DynamicResource UseShare}" Click="UseShare"/>
+      <Button DockPanel.Dock="Right" Content="{DynamicResource OpenClient}" Click="OpenMatch" Margin="0,0,8,0"/>
+      <Button DockPanel.Dock="Right" Content="{DynamicResource ClearFilters}" Click="Reset" Margin="0,0,8,0"/>
       <TextBlock x:Name="CountLabel" Foreground="#A5B9DA" VerticalAlignment="Center"/>
      </DockPanel>
-     <ListView x:Name="Stations" SelectionMode="Single"><ListView.View><GridView>
-      <GridViewColumn Header="{DynamicResource UiComputer}" Width="240" DisplayMemberBinding="{Binding Host}"/>
-      <GridViewColumn Header="Client" Width="190" DisplayMemberBinding="{Binding Client}"/>
-      <GridViewColumn Header="Site" Width="190" DisplayMemberBinding="{Binding Site}"/>
+     <ListView x:Name="Stations" SelectionMode="Single" SelectionChanged="FillAsset"><ListView.View><GridView>
+      <GridViewColumn Header="Client" Width="140" DisplayMemberBinding="{Binding Client.Name}"/>
+      <GridViewColumn Header="Site" Width="132" DisplayMemberBinding="{Binding Asset.Site}"/>
+      <GridViewColumn Header="Type" Width="110" DisplayMemberBinding="{Binding Asset.Type}"/>
+      <GridViewColumn Header="{DynamicResource UiAddress}" Width="225" DisplayMemberBinding="{Binding Asset.Address}"/>
+      <GridViewColumn Header="{DynamicResource AssetLabel}" Width="185" DisplayMemberBinding="{Binding Asset.Label}"/>
      </GridView></ListView.View></ListView>
     </DockPanel>
-    <DockPanel x:Name="Sites">
-     <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
-      <Button Content="{DynamicResource UiAllcomputers}" Click="Reset"/>
-      <Button Content="{DynamicResource UiShowselectedsite}" Background="#3159BF" Click="Choose" Margin="12,0"/>
+    <Grid x:Name="Sites">
+     <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <DockPanel Margin="0,0,12,0">
+       <StackPanel DockPanel.Dock="Top">
+        <TextBlock Text="{DynamicResource ClientName}"/>
+        <TextBox x:Name="Client" MaxLength="120"/>
+        <WrapPanel Margin="0,8,0,0">
+         <Button Content="{DynamicResource UiAdd}" Click="NewClient"/>
+         <Button Content="{DynamicResource RenameActive}" Click="RenameClient" Margin="8,0,0,0"/>
+        </WrapPanel>
+       </StackPanel>
+       <Button DockPanel.Dock="Bottom" Background="#3159BF" Content="{DynamicResource OpenClient}" Click="ChooseClient"/>
+       <ListView x:Name="Customers" SelectionMode="Single" DisplayMemberPath="Name" MouseDoubleClick="ChooseClient"/>
+      </DockPanel>
+      <DockPanel Grid.Column="1" Margin="12,0,0,0">
+       <StackPanel DockPanel.Dock="Top">
+        <TextBlock Text="{DynamicResource SiteName}"/>
+        <TextBox x:Name="SiteName" MaxLength="120"/>
+        <WrapPanel Margin="0,8,0,0">
+         <Button Content="{DynamicResource UiAdd}" Click="NewSite"/>
+         <Button Content="{DynamicResource Rename}" Click="RenameSite" Margin="6,0"/>
+         <Button Content="{DynamicResource DeleteSite}" Click="DropSite"/>
+        </WrapPanel>
+       </StackPanel>
+       <Button DockPanel.Dock="Bottom" Background="#3159BF" Content="{DynamicResource UiShowselectedsite}" Click="Choose"/>
+       <ListView x:Name="Groups" SelectionMode="Single" MouseDoubleClick="Choose"><ListView.View><GridView>
+        <GridViewColumn Header="Site" Width="205" DisplayMemberBinding="{Binding Site}"/>
+        <GridViewColumn Header="{DynamicResource Assets}" Width="125" DisplayMemberBinding="{Binding Count}"/>
+       </GridView></ListView.View></ListView>
+      </DockPanel>
+     </Grid>
+     <StackPanel Grid.Row="1" Margin="0,18,0,0">
+      <TextBlock Text="{DynamicResource ConfigHint}" TextWrapping="Wrap" Foreground="#A5B9DA"/>
+      <WrapPanel Margin="0,10,0,0">
+       <Button Content="{DynamicResource ImportClient}" Click="ImportClient"/>
+       <Button Content="{DynamicResource ExportClient}" Margin="8,0" Click="ExportClient"/>
+       <Button Content="{DynamicResource Assets}" Click="Reset"/>
+      </WrapPanel>
      </StackPanel>
-     <ListView x:Name="Groups" MouseDoubleClick="Choose"><ListView.View><GridView>
-      <GridViewColumn Header="Client" Width="250" DisplayMemberBinding="{Binding Client}"/>
-      <GridViewColumn Header="Site" Width="240" DisplayMemberBinding="{Binding Site}"/>
-      <GridViewColumn Header="{DynamicResource UiComputers}" Width="100" DisplayMemberBinding="{Binding Count}"/>
-     </GridView></ListView.View></ListView>
-    </DockPanel>
+    </Grid>
     <local:SharePanel x:Name="Shares"/>
     <DockPanel x:Name="NetworkView">
      <StackPanel DockPanel.Dock="Top">
