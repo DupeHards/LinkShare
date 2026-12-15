@@ -1,8 +1,27 @@
-# Utiliser LinkShare 0.7
+# Utiliser LinkShare 0.8
 
 [English user guide](LISEZMOI.en.md)
 
 Extraire tous les fichiers ensemble. Lancer LinkShare.exe sous Windows x64 avec le runtime .NET Desktop 10 installé.
+
+## Service Windows et déploiement par GPO
+
+L’agent facultatif LinkShareAgent démarre automatiquement sous LocalService. Sans session ouverte, il relève la version, la durée de fonctionnement de Windows, l’espace libre du disque système et l’état du service SMB. Les rapports sont enregistrés au démarrage, toutes les 15 minutes et sur demande dans le journal Application (source LinkShareAgent, événement 800, erreur 801).
+
+### Installation pilote
+
+1. Installer .NET Desktop Runtime 10 x64 sur le poste. Extraire le ZIP entier dans un dossier protégé en écriture et vérifier la provenance du paquet et du script. Le paquet n’est pas signé. Respecter la stratégie de signature de votre domaine.
+2. Relever les 64 caractères de SHA256.txt sur la copie de confiance. Depuis Windows PowerShell 5.1 x64, dans le dossier extrait, lancer `.\Deploy.ps1 -ManifestHash EMPREINTE -VerifyOnly` en remplaçant EMPREINTE. Relancer en administrateur sans `-VerifyOnly` pour installer l’agent. L’empreinte couvre le manifeste des fichiers de l’agent. Elle n’authentifie ni le script ni son origine.
+3. Dans **Service Windows**, laisser la cible vide pour ce PC. Choisir **État**, puis **Dernier rapport**. Vérifier la date. Pour un autre poste, saisir un DNS ou une IPv4 de l’inventaire du client actif. Les droits Windows du compte courant et l’accès distant au gestionnaire de services et au journal Application sont nécessaires. L’inventaire et les associations LinkShare ne donnent aucun droit.
+4. Redémarrer le poste pilote. Avant toute ouverture de session, contrôler depuis un autre poste autorisé le mode automatique, demander un diagnostic et vérifier qu’un nouveau rapport apparaît.
+
+### Déploiement et mises à jour
+
+- Publier chaque version dans un répertoire distinct accessible en lecture aux comptes ordinateurs et modifiable uniquement par les administrateurs responsables. Conserver Deploy.ps1, Manifest.txt et AgentPayload ensemble. S’assurer que le réseau et le runtime sont disponibles au démarrage.
+- Lier d’abord la GPO à une unité d’organisation pilote. Dans **Configuration ordinateur → Stratégies → Paramètres Windows → Scripts (démarrage/arrêt) → Démarrage → Scripts PowerShell**, affecter le chemin UNC de Deploy.ps1 et saisir `-ManifestHash EMPREINTE` avec la valeur approuvée dans la GPO. Ne pas lire automatiquement cette valeur depuis le partage au démarrage.
+- Pour mettre à jour, modifier ensemble le chemin et l’empreinte. Au démarrage, un paquet identique conserve le processus actif. Un nouveau paquet est validé avant la bascule. En cas d’échec du démarrage, le script tente de relancer l’ancienne version. Pour revenir en arrière, réaffecter le chemin et l’empreinte précédents.
+- Pour retirer le service, supprimer l’affectation d’installation et utiliser `.\Deploy.ps1 -Uninstall` en administrateur ou par script de démarrage. Les versions dans Program Files, la source et les événements sont conservés.
+- Seul l’agent est installé par ce script. LinkShare.exe reste portable. Les transferts soumis à acceptation, les partages administrés par l’interface et les lecteurs personnels restent interactifs. L’agent ne reçoit aucune commande libre.
 
 ## Clients, sites et équipements
 
@@ -24,7 +43,7 @@ Les partages, les niveaux d’autorisation, la file d’attente et les confirmat
 
 ## Déployer des lecteurs réseau
 
-1. Utiliser LinkShare 0.7 dans la session Windows habituelle de chaque utilisateur. Un lecteur monté dans une session élevée peut être invisible dans l’Explorateur standard. Pour un déploiement distant, activer Réseau et associer les postes. Pour ce PC seul, le réseau LinkShare peut rester désactivé.
+1. Utiliser LinkShare 0.8 dans la session Windows habituelle de chaque utilisateur. Un lecteur monté dans une session élevée peut être invisible dans l’Explorateur standard. Pour un déploiement distant, activer Réseau et associer les postes. Pour ce PC seul, le réseau LinkShare peut rester désactivé.
 2. Dans **Lecteurs réseau**, saisir un chemin comme `\\serveur\equipe` ou le copier depuis Partages locaux. Chaque destination doit pouvoir joindre le serveur et disposer des droits SMB et NTFS nécessaires. Aucun mot de passe n’est transmis par LinkShare.
 3. Choisir une lettre de D à Z ou laisser le champ vide. L’attribution automatique réutilise le même montage ou cherche une lettre libre de Z à D sur chaque cible. Cocher **Reconnecter à l’ouverture de session** pour mémoriser le lecteur dans le profil Windows.
 4. Sélectionner ce PC ou plusieurs postes associés, puis **Monter**. Vérifier la liste dans la barre de confirmation. Chaque utilisateur distant valide le partage et la lettre avant modification. Les résultats s’affichent par poste. Un conflit laisse le lecteur existant intact. Pour changer la persistance, déconnecter puis remonter.
@@ -45,7 +64,7 @@ La file par poste et les résultats sont conservés dans %LOCALAPPDATA%\LinkShar
 
 ## Piloter les transferts directs
 
-Installer la v0.7 sur chaque poste. Les associations existantes restent dans le profil Local. La copie SMB conserve son fonctionnement propre.
+Installer la v0.8 sur chaque poste. Les associations existantes restent dans le profil Local. La copie SMB conserve son fonctionnement propre.
 
 - **File** — Pendant un envoi, préparer une autre sélection et cliquer sur Ajouter à la file. Le compteur affiche les prochains lots. Les lots partent dans leur ordre d'ajout, avec quatre destinataires simultanés par lot. La file reste en mémoire pendant la session.
 - **Pause** — Suspendre les données sortantes et les lots suivants. Reprendre conserve la session TLS. Les demandes d'accord, la préparation et la vérification finale continuent.
@@ -57,7 +76,7 @@ Installer la v0.7 sur chaque poste. Les associations existantes restent dans le 
 
 ## Envoyer directement des fichiers et des dossiers
 
-1. Utiliser la v0.7 sur chaque PC et associer les postes dans Réseau comme décrit ci-dessous.
+1. Utiliser la v0.8 sur chaque PC et associer les postes dans Réseau comme décrit ci-dessous.
 2. Dans Envoi direct, déposer la sélection dans la zone bleue ou utiliser les boutons Fichiers et Dossier. Tout le contenu des dossiers est inclus, y compris les fichiers cachés.
 3. Cocher un ou plusieurs postes associés et cliquer sur Envoyer. LinkShare calcule les empreintes SHA-256, puis propose la sélection à chaque poste. Les chemins relatifs, tailles et empreintes sont communiqués au poste associé avant acceptation.
 4. Chaque destinataire dispose de 170 secondes pour accepter et choisir un dossier. Refuser ou annuler ne bloque pas les autres postes. Un seul envoi entrant est traité à la fois sur chaque PC.

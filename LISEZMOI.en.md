@@ -1,10 +1,29 @@
-# LinkShare 0.7 user guide
+# LinkShare 0.8 user guide
 
 [Français](LISEZMOI.md)
 
 Run LinkShare.exe from the extracted folder on Windows x64 with the .NET 10 Desktop Runtime. Keep the DLLs beside the executable. Close older versions and back up %LOCALAPPDATA%\LinkShare before upgrading. Choose **Auto**, **Français** or **English** at the bottom of the sidebar. Auto follows the Windows display language at startup and when selected. French variants use French. All other languages use English. The app saves the choice in %LOCALAPPDATA%\\LinkShare\\language.txt and updates the current screen immediately.
 
 Share administration, permission levels, pending batches and confirmations appear in the main window. Windows file pickers and system messages follow your system settings.
+
+## Windows service and Group Policy deployment
+
+The optional LinkShareAgent starts automatically as LocalService. Without a signed-in user it records the agent version, Windows uptime, free system disk space and SMB service status. Reports go to the Application log at startup, every 15 minutes and on request (source LinkShareAgent, event 800, error 801).
+
+### Pilot installation
+
+1. Install .NET Desktop Runtime 10 x64. Extract the complete ZIP into a write-protected location and verify the source of the package and script. The package is unsigned. Follow your domain signing policy.
+2. Obtain the 64 characters from SHA256.txt on the trusted copy. In Windows PowerShell 5.1 x64, run `.\Deploy.ps1 -ManifestHash HASH -VerifyOnly` in the extracted folder, replacing HASH. Run again as administrator without `-VerifyOnly` to install the agent. The hash covers the agent file manifest. It does not authenticate the deployment script or its origin.
+3. In **Windows service**, leave the computer blank for this PC. Select **Status**, then **Latest report**. Check the timestamp. For another computer enter a DNS name or IPv4 from the active client inventory. The current Windows account needs appropriate rights and remote access to the Service Control Manager and Application log. LinkShare inventory and pairing grant no permissions.
+4. Restart the pilot computer. Before sign-in, use another authorized workstation to verify automatic startup, request diagnostics and confirm a new report appears.
+
+### Deployment and updates
+
+- Publish each release in a separate directory readable by computer accounts and writable only by trusted administrators. Keep Deploy.ps1, Manifest.txt and AgentPayload together. Ensure that networking and the runtime are available at startup.
+- Link the GPO to a pilot OU first. Under **Computer Configuration → Policies → Windows Settings → Scripts (Startup/Shutdown) → Startup → PowerShell Scripts**, assign the UNC path to Deploy.ps1 and set `-ManifestHash HASH` using the approved value in the GPO. Do not fetch this value dynamically from the share at boot.
+- Change the path and hash together for updates. At boot, identical packages keep the running process. New packages are checked before switching. If startup fails the script attempts to restart the previous version. To roll back, reassign the previous path and hash.
+- Remove the installation assignment before running `.\Deploy.ps1 -Uninstall` as administrator or as a startup script. Version folders under Program Files, event source and logs are retained.
+- The script installs only the agent. LinkShare.exe remains portable. Transfers requiring consent, interactive share management and personal drive mappings remain in the user session. The agent accepts no arbitrary commands.
 
 ## Clients, sites and equipment
 
@@ -20,7 +39,7 @@ Profiles separate data within LinkShare. Anyone using the same Windows account c
 
 ## Deploy network drives
 
-1. Run LinkShare 0.7 in each user's normal Windows session. Drives mapped in an elevated session may be invisible in regular Explorer. For remote deployment, enable networking and pair the computers. Local mapping works with LinkShare networking disabled.
+1. Run LinkShare 0.8 in each user's normal Windows session. Drives mapped in an elevated session may be invisible in regular Explorer. For remote deployment, enable networking and pair the computers. Local mapping works with LinkShare networking disabled.
 2. Open **Network drives** and enter a path such as `\\server\team`, or copy one from Local shares. Each target must be able to reach the SMB server with its own share and NTFS permissions. LinkShare does not send passwords.
 3. Pick D through Z or leave the letter blank. Automatic assignment reuses the same mapping or searches from Z down to D on each target. Select **Reconnect at sign-in** to save the mapping in the Windows profile.
 4. Select this computer or multiple paired computers, click **Map drive** and check the inline confirmation. Each remote user approves the share and letter before any change. Check each result. Conflicts preserve existing drives. Disconnect and remap to change persistence.
@@ -51,7 +70,7 @@ The per-computer queue and results are stored in %LOCALAPPDATA%\LinkShare\drives
 
 ## Send files and folders directly
 
-1. Use version 0.7 on both computers and pair them as described below.
+1. Use version 0.8 on both computers and pair them as described below.
 2. In **Direct transfer**, drop items onto the blue area or use **Files** and **Folder**. Folders include hidden files.
 3. Select paired recipients and click **Send**. LinkShare calculates SHA-256 hashes and sends relative paths, sizes and hashes before approval.
 4. Each recipient has 170 seconds to accept and choose a destination. Refusing does not affect other recipients. Each computer handles one incoming batch at a time.

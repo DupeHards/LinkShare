@@ -2,11 +2,12 @@ param([switch]$OfflineSdk)
 $ErrorActionPreference='Stop'
 $flags=@()
 if ($OfflineSdk) { $flags+='-p:OfflineSdk=true' }
-dotnet publish Agent/LinkShare.Agent.csproj -c Release --no-build -o artifacts/Agent @flags
+if ($OfflineSdk) { $flags+='--no-build' } else { $flags+=@('-r','win-x64','--self-contained','false') }
+dotnet publish Agent/LinkShare.Agent.csproj -c Release -o artifacts/Agent @flags
 if ($LASTEXITCODE) { throw 'Agent' }
 $bundle='artifacts/LinkShare'
 $payload=New-Item -ItemType Directory -Force -Path "$bundle/AgentPayload"
-Copy-Item artifacts/Agent/* -Destination $payload.FullName
+Get-ChildItem artifacts/Agent -File | Copy-Item -Destination $payload.FullName
 Copy-Item Deploy.ps1,LISEZMOI.md,LISEZMOI.en.md -Destination $bundle
 Get-ChildItem $payload.FullName -File | Sort-Object Name | ForEach-Object {
     (Get-FileHash -LiteralPath $_.FullName).Hash+' '+$_.Name

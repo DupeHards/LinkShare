@@ -1,4 +1,6 @@
-# LinkShare 0.7
+# LinkShare 0.8
+
+**Service Windows / Windows service** — Démarrage automatique, diagnostics sans session, installation et mises à jour par GPO. Automatic startup, unattended diagnostics, Group Policy installation and updates. Read the pilot deployment instructions in the guides below.
 
 **Clients et sites / Clients and sites** — Organisez les équipements par client et par site. Recherchez dans un seul profil ou dans tous les inventaires et échangez les configurations en JSON.
 
@@ -12,7 +14,7 @@ Choose Auto, Français or English in the sidebar. Auto follows the Windows displ
 
 La v0.5 ajoute l'administration des partages SMB locaux, la gestion des autorisations SMB et NTFS, le calcul des droits sur le dossier racine et les sauvegardes de configuration. Choisissez Auto, Français ou English directement dans la barre latérale.
 
-La v0.4 ajoute une file de lots, la pause des envois directs, une limite de débit globale, la reprise des blocs reçus, un historique SQLite et les intégrations Windows. Utiliser la v0.7 aux deux extrémités.
+La v0.4 ajoute une file de lots, la pause des envois directs, une limite de débit globale, la reprise des blocs reçus, un historique SQLite et les intégrations Windows. Utiliser la v0.8 aux deux extrémités.
 
 La vue Réseau permet de découvrir les instances locales, d'associer deux identités par IP ou DNS et de vérifier leur présence via TLS mutuel. Envoi direct transfère fichiers et dossiers entre postes associés, avec accord de chaque destinataire et vérification SHA-256. La copie SMB reste disponible séparément. Voir [le guide de connexion](LISEZMOI.md).
 
