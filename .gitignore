@@ -1,0 +1,21 @@
+# Fichiers compiles et archives
+*.exe
+*.dll
+*.pdb
+*.zip
+bin/
+obj/
+
+# Donnees locales et essais
+TestLinkShare/
+test/
+inventaire.xml*
+*.partial
+*.log
+.env
+.env.*
+
+# Editeurs
+.vs/
+*.user
+*.suo
