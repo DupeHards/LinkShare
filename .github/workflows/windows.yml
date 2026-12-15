@@ -29,8 +29,15 @@ jobs:
         if: runner.environment == 'github-hosted'
         shell: powershell
         run: ./Tests/AgentLab.ps1
+      - name: Build Windows installers
+        shell: pwsh
+        run: ./Installer/Build.ps1
+      - name: Install and remove MSI and EXE on disposable Windows runner
+        if: runner.environment == 'github-hosted'
+        shell: pwsh
+        run: ./Installer/Test.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: LinkShare-Windows-x64
-          path: artifacts/LinkShare/
+          path: artifacts/Release/
           if-no-files-found: error

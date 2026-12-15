@@ -55,7 +55,7 @@
    <DockPanel>
     <StackPanel DockPanel.Dock="Top">
      <TextBlock FontSize="26" FontWeight="SemiBold" Margin="8,0,0,4"><Run Foreground="#64E5CB">◈ </Run>LinkShare</TextBlock>
-     <TextBlock Text="ADMINISTRATION   /   0.9" FontSize="11" Foreground="#91A7CA" Margin="10,0,0,12"/>
+     <TextBlock Text="ADMINISTRATION   /   1.0 RC1" FontSize="11" Foreground="#91A7CA" Margin="10,0,0,12"/>
      <Button Content="Client" x:Name="ActiveClient" Click="ManageClients" HorizontalAlignment="Stretch" Margin="0,0,0,8"/>
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom">

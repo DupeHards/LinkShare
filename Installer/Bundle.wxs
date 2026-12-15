@@ -1,0 +1,11 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal">
+  <Bundle Name="LinkShare 1.0 RC1" Manufacturer="DupeHards" Version="1.0.0.1"
+          UpgradeCode="0B08DCEA-B729-42DF-BC34-72C46A5E9485">
+    <BootstrapperApplication>
+      <bal:WixStandardBootstrapperApplication Theme="hyperlinkLicense" LicenseUrl="" SuppressOptionsUI="yes"/>
+    </BootstrapperApplication>
+    <Chain>
+      <MsiPackage SourceFile="$(var.Msi)" Compressed="yes" Vital="yes"/>
+    </Chain>
+  </Bundle>
+</Wix>
