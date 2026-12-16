@@ -3,17 +3,21 @@
 **File transfers and SMB management for Windows**  
 **Transfert de fichiers et gestion des partages SMB sous Windows**
 
-[Download v1.0.1 · Télécharger](https://github.com/DupeHards/LinkShare/releases/tag/v1.0.1) · [English guide](https://github.com/DupeHards/LinkShare/blob/v1.0.1/LISEZMOI.en.md) · [Guide français](https://github.com/DupeHards/LinkShare/blob/v1.0.1/LISEZMOI.md) · [Source v1.0.1](https://github.com/DupeHards/LinkShare/tree/v1.0.1)
+[Download v1.0.0 · Télécharger](https://github.com/DupeHards/LinkShare/releases/tag/v1.0.0) · [English guide](https://github.com/DupeHards/LinkShare/blob/v1.0.0/LISEZMOI.en.md) · [Guide français](https://github.com/DupeHards/LinkShare/blob/v1.0.0/LISEZMOI.md) · [Source v1.0.0](https://github.com/DupeHards/LinkShare/tree/v1.0.0)
 
-> **v1.0.1 · Unsigned prerelease / Préversion non signée**  
+> **v1.0.0 · Unsigned release / Version non signée**  
 > Windows x64 · .NET Desktop Runtime 10 · English / Français
 
 | Download | English | Français |
 | --- | --- | --- |
-| [**EXE**](https://github.com/DupeHards/LinkShare/releases/download/v1.0.1/LinkShare-1.0.1-win-x64.exe) | Install on one PC | Installer sur un poste |
-| [**MSI**](https://github.com/DupeHards/LinkShare/releases/download/v1.0.1/LinkShare-1.0.1-win-x64.msi) | Deploy across managed PCs | Déployer sur un parc informatique |
-| [**ZIP**](https://github.com/DupeHards/LinkShare/releases/download/v1.0.1/LinkShare-1.0.1-win-x64.zip) | Extract and run without installation | Extraire et lancer sans installation |
-| [SHA256SUMS.txt](https://github.com/DupeHards/LinkShare/releases/download/v1.0.1/SHA256SUMS.txt) | Check file integrity | Vérifier l’intégrité du fichier |
+| [**EXE**](https://github.com/DupeHards/LinkShare/releases/download/v1.0.0/LinkShare-1.0.0-win-x64.exe) | Install on one PC | Installer sur un poste |
+| [**MSI**](https://github.com/DupeHards/LinkShare/releases/download/v1.0.0/LinkShare-1.0.0-win-x64.msi) | Deploy across managed PCs | Déployer sur un parc informatique |
+| [**ZIP**](https://github.com/DupeHards/LinkShare/releases/download/v1.0.0/LinkShare-1.0.0-win-x64.zip) | Extract and run without installation | Extraire et lancer sans installation |
+| [SHA256SUMS.txt](https://github.com/DupeHards/LinkShare/releases/download/v1.0.0/SHA256SUMS.txt) | Check file integrity | Vérifier l’intégrité du fichier |
+
+**Upgrading?** Use the same package type. Windows may show installer build 1.0.1.1 so the previous 1.0.1 preview can be upgraded.
+
+**Mise à jour** — Gardez le même format. Windows peut afficher le numéro technique 1.0.1.1 pour permettre la mise à niveau de la préversion 1.0.1.
 
 ## English
 
@@ -52,6 +56,6 @@ Les postes sont déjà associés ? Sélectionnez le poste enregistré et cliquez
 ---
 
 **Source code / Code source**  
-The default branch still contains the original prototype. To build v1.0.1, use the [v1.0.1 tag](https://github.com/DupeHards/LinkShare/tree/v1.0.1) with the .NET 10 SDK and run `.\build.ps1` on Windows x64.
+The default branch still contains the original prototype. To build v1.0.0, use the [v1.0.0 tag](https://github.com/DupeHards/LinkShare/tree/v1.0.0) with the .NET 10 SDK and run `.\build.ps1` on Windows x64.
 
-La branche par défaut contient encore le prototype initial. Pour compiler la version publiée, utilisez le [code de la v1.0.1](https://github.com/DupeHards/LinkShare/tree/v1.0.1) avec le SDK .NET 10 et lancez `.\build.ps1` sous Windows x64.
+La branche par défaut contient encore le prototype initial. Pour compiler la version publiée, utilisez le [code de la v1.0.0](https://github.com/DupeHards/LinkShare/tree/v1.0.0) avec le SDK .NET 10 et lancez `.\build.ps1` sous Windows x64.
