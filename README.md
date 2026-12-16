@@ -1,34 +1,57 @@
 # LinkShare
 
-Prototype Windows en C# / WPF pour la gestion de postes par client et site,
-l'inventaire des partages locaux et la copie de fichiers vers un dossier ou
-un partage SMB accessible.
+**File transfers and SMB management for Windows**  
+**Transfert de fichiers et gestion des partages SMB sous Windows**
 
-## Etat du projet
+[Download v1.0.1 · Télécharger](https://github.com/DupeHards/LinkShare/releases/tag/v1.0.1) · [English guide](https://github.com/DupeHards/LinkShare/blob/v1.0.1/LISEZMOI.en.md) · [Guide français](https://github.com/DupeHards/LinkShare/blob/v1.0.1/LISEZMOI.md) · [Source v1.0.1](https://github.com/DupeHards/LinkShare/tree/v1.0.1)
 
-Version 0.1 : compilation verifiee dans l'environnement d'origine ; execution
-et compatibilite Windows a valider. Le transfert direct entre instances,
-la creation de partages et l'administration distante restent a developper.
+> **v1.0.1 · Unsigned prerelease / Préversion non signée**  
+> Windows x64 · .NET Desktop Runtime 10 · English / Français
 
-## Compilation
+| Download | English | Français |
+| --- | --- | --- |
+| [**EXE**](https://github.com/DupeHards/LinkShare/releases/download/v1.0.1/LinkShare-1.0.1-win-x64.exe) | Install on one PC | Installer sur un poste |
+| [**MSI**](https://github.com/DupeHards/LinkShare/releases/download/v1.0.1/LinkShare-1.0.1-win-x64.msi) | Deploy across managed PCs | Déployer sur un parc informatique |
+| [**ZIP**](https://github.com/DupeHards/LinkShare/releases/download/v1.0.1/LinkShare-1.0.1-win-x64.zip) | Extract and run without installation | Extraire et lancer sans installation |
+| [SHA256SUMS.txt](https://github.com/DupeHards/LinkShare/releases/download/v1.0.1/SHA256SUMS.txt) | Check file integrity | Vérifier l’intégrité du fichier |
 
-Sur Windows x64 avec .NET Framework 4.8, ouvrir PowerShell dans ce dossier :
+## English
 
-```powershell
-.\build.ps1
-```
+LinkShare lets you send files and folders directly between Windows PCs and manage shared folders across multiple sites. You can use it without a central server.
 
-Le script produit `LinkShare.exe`. Voir [LISEZMOI.md](LISEZMOI.md) pour
-l'utilisation et les verifications du prototype.
+- **Transfer files** over an encrypted connection. Recipients approve each transfer. Interrupted transfers can resume, and LinkShare checks file integrity with SHA-256.
+- **Manage Windows shares** and SMB or NTFS permissions. Map network drives on one PC or several paired computers.
+- **Organize equipment** by client and site. Search inventories and import or export configurations.
+- **Monitor computers** with the optional Windows service and central server. Review diagnostics, manage certificate-based access and back up reports.
 
-## Organisation du travail
+### Send your first folder
 
-- `main` : base de reference.
-- Une branche par fonctionnalite ou correction, puis une pull request.
-- Des commits courts decrivant chaque changement.
-- Les executables distribues via les releases GitHub.
-- Le code et la documentation sont versionnes ; les fichiers compiles et
-  les donnees locales sont ignores.
+1. Install .NET Desktop Runtime 10 x64 and choose one LinkShare package above. For the ZIP, extract all files before running `LinkShare.exe`.
+2. Open **Network** on both PCs and enable networking. Select the other PC, compare its full code with **My identity** on its screen, then confirm **Pair** on both PCs.
+3. Once both show **Online · TLS**, open **Direct transfer**, select the destination and send a folder. The recipient chooses where to save it.
 
-Sur chaque PC, cloner le meme depot. Recuperer les changements avant de
-travailler et publier ses commits avant de changer de poste.
+Already paired? Select the saved computer and click **Test** to check the connection.
+
+## Français
+
+LinkShare permet d’envoyer des fichiers et des dossiers directement entre PC Windows et de gérer les dossiers partagés de plusieurs sites. Vous pouvez l’utiliser sans serveur central.
+
+- **Transférer des fichiers** sur une connexion chiffrée, avec accord du destinataire, reprise après interruption et vérification de l’intégrité par SHA-256.
+- **Administrer les partages Windows** et les autorisations SMB ou NTFS. Monter des lecteurs réseau sur un ou plusieurs postes associés.
+- **Organiser les équipements** par client et par site. Rechercher dans les inventaires, importer ou exporter les configurations.
+- **Superviser les postes** avec le service Windows et le serveur central facultatifs. Consulter les diagnostics, gérer les accès par certificat et sauvegarder les rapports.
+
+### Envoyer un premier dossier
+
+1. Installez .NET Desktop Runtime 10 x64 et choisissez un seul des trois formats ci-dessus. Pour le ZIP, extrayez tous les fichiers avant de lancer `LinkShare.exe`.
+2. Sur les deux PC, ouvrez **Réseau** et activez-le. Sélectionnez l’autre poste, comparez son code complet avec **Mon identité** sur son écran, puis confirmez **Associer** de chaque côté.
+3. Lorsque les deux postes affichent **En ligne · TLS**, ouvrez **Envoi direct**, sélectionnez le destinataire et envoyez un dossier. Le destinataire choisit où l’enregistrer.
+
+Les postes sont déjà associés ? Sélectionnez le poste enregistré et cliquez sur **Tester** pour vérifier la connexion.
+
+---
+
+**Source code / Code source**  
+The default branch still contains the original prototype. To build v1.0.1, use the [v1.0.1 tag](https://github.com/DupeHards/LinkShare/tree/v1.0.1) with the .NET 10 SDK and run `.\build.ps1` on Windows x64.
+
+La branche par défaut contient encore le prototype initial. Pour compiler la version publiée, utilisez le [code de la v1.0.1](https://github.com/DupeHards/LinkShare/tree/v1.0.1) avec le SDK .NET 10 et lancez `.\build.ps1` sous Windows x64.
