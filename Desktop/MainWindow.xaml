@@ -55,7 +55,7 @@
    <DockPanel>
     <StackPanel DockPanel.Dock="Top">
      <TextBlock FontSize="26" FontWeight="SemiBold" Margin="8,0,0,4"><Run Foreground="#64E5CB">◈ </Run>LinkShare</TextBlock>
-     <TextBlock Text="ADMINISTRATION   /   1.0.1" FontSize="11" Foreground="#91A7CA" Margin="10,0,0,12"/>
+     <TextBlock Text="ADMINISTRATION   /   1.0.0" FontSize="11" Foreground="#91A7CA" Margin="10,0,0,12"/>
      <Button Content="Client" x:Name="ActiveClient" Click="ManageClients" HorizontalAlignment="Stretch" Margin="0,0,0,8"/>
     </StackPanel>
     <StackPanel DockPanel.Dock="Bottom">
@@ -108,7 +108,7 @@
      <StackPanel>
       <Border Background="#1A2438" Padding="20" CornerRadius="12">
        <StackPanel>
-        <TextBlock FontSize="20" FontWeight="SemiBold" Text="LinkShare 1.0.1  ·  Windows x64"/>
+        <TextBlock FontSize="20" FontWeight="SemiBold" Text="LinkShare 1.0.0  ·  Windows x64"/>
         <TextBlock Text="{DynamicResource UpdateInfo}" Foreground="#F6CB80" TextWrapping="Wrap" Margin="0,10,0,15"/>
         <Button HorizontalAlignment="Left" Background="#3159BF" Content="{DynamicResource OpenReleases}" Click="OpenReleases"/>
        </StackPanel>

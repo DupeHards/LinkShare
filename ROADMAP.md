@@ -36,3 +36,7 @@ Tester Windows 10 et 11 x64 et Windows Server avec interface graphique. Document
 Desktop porte l'interface et Core les règles communes. Depuis la v0.8, Agent assure le diagnostic hors session. Les administrateurs autorisés utilisent les services et journaux Windows. La GPO installe et met à jour l’agent. Depuis la v0.9, la page Serveur central regroupe les fonctions de supervision. Le serveur facultatif sépare les données par client et conserve les droits en vigueur lors de la restauration des diagnostics.
 
 Suivre les tâches dans les issues, les regrouper par jalon de version et examiner chaque évolution par pull request. Ne pas publier de données clients dans les tests ou les tickets.
+
+## LinkShare 1.0 · v1.0.0
+
+La première version officielle reprend les fonctionnalités et le correctif réseau de la préversion 1.0.1. La version technique des installateurs Windows est 1.0.1.1 pour assurer la mise à niveau. La signature éditeur reste à réaliser.

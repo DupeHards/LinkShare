@@ -1,57 +1,64 @@
-# LinkShare 1.0.1
+# LinkShare
 
-[Téléchargements / Downloads](https://github.com/DupeHards/LinkShare/releases/tag/v1.0.1) · **Préversion non signée / Unsigned prerelease**
+**File transfers and SMB management for Windows**<br>
+**Transfert de fichiers et gestion des partages SMB sous Windows**
 
-Windows x64 · .NET Desktop Runtime 10. Choisissez un seul format EXE, MSI ou ZIP portable. Choose one package and verify it against SHA256SUMS.txt. The optional server requires ASP.NET Core Runtime 10.
+[Download v1.0.0 · Télécharger](https://github.com/DupeHards/LinkShare/releases/tag/v1.0.0) · [English guide](https://github.com/DupeHards/LinkShare/blob/v1.0.0/LISEZMOI.en.md) · [Guide français](https://github.com/DupeHards/LinkShare/blob/v1.0.0/LISEZMOI.md) · [Source v1.0.0](https://github.com/DupeHards/LinkShare/tree/v1.0.0)
 
-**Réseau / Network** — Sélectionnez une ligne pour remplir l’adresse et le code. Vérifiez le code sur l’autre écran avant de confirmer l’association sur les deux postes. Le bouton Tester contrôle une association enregistrée.
+> **v1.0.0 · Unsigned release / Version non signée**<br>
+> Windows x64 · .NET Desktop Runtime 10 · English / Français
 
-Select a row to fill both fields. Compare the code on the other screen before confirming on both computers. Test checks saved pairings.
+| Download | English | Français |
+| --- | --- | --- |
+| [**EXE**](https://github.com/DupeHards/LinkShare/releases/download/v1.0.0/LinkShare-1.0.0-win-x64.exe) | Install on one PC | Installer sur un poste |
+| [**MSI**](https://github.com/DupeHards/LinkShare/releases/download/v1.0.0/LinkShare-1.0.0-win-x64.msi) | Deploy across managed PCs | Déployer sur un parc informatique |
+| [**ZIP**](https://github.com/DupeHards/LinkShare/releases/download/v1.0.0/LinkShare-1.0.0-win-x64.zip) | Extract and run without installation | Extraire et lancer sans installation |
+| [SHA256SUMS.txt](https://github.com/DupeHards/LinkShare/releases/download/v1.0.0/SHA256SUMS.txt) | Check file integrity | Vérifier l’intégrité du fichier |
 
-**Serveur central facultatif / Optional central server** — Supervision par client, rôles liés aux certificats, journal et sauvegardes chiffrées. Per-client monitoring, certificate-based roles, audit history and encrypted recovery snapshots. See the guides for initial setup and certificate rotation.
+**Upgrading?** Use the same package type. Windows may show installer build 1.0.1.1 so the previous 1.0.1 preview can be upgraded.
 
-**Service Windows / Windows service** — Démarrage automatique, diagnostics sans session, installation et mises à jour par GPO. Automatic startup, unattended diagnostics, Group Policy installation and updates. Read the pilot deployment instructions in the guides below.
+**Mise à jour** — Gardez le même format. Windows peut afficher le numéro technique 1.0.1.1 pour permettre la mise à niveau de la préversion 1.0.1.
 
-**Clients et sites / Clients and sites** — Organisez les équipements par client et par site. Recherchez dans un seul profil ou dans tous les inventaires et échangez les configurations en JSON.
+## English
 
-Manage equipment in separate client profiles. Search one or all inventories and exchange site and equipment configurations as JSON.
+LinkShare lets you send files and folders directly between Windows PCs and manage shared folders across multiple sites. You can use it without a central server.
 
-**Lecteurs réseau / Network drives** — Monter ou déconnecter un partage SMB sur ce PC ou sur plusieurs postes associés. La file conserve les demandes hors ligne. Each recipient reviews the drive letter, share path and reconnect option before a change.
+- **Transfer files** over an encrypted connection. Recipients approve each transfer. Interrupted transfers can resume, and LinkShare checks file integrity with SHA-256.
+- **Manage Windows shares** and SMB or NTFS permissions. Map network drives on one PC or several paired computers.
+- **Organize equipment** by client and site. Search inventories and import or export configurations.
+- **Monitor computers** with the optional Windows service and central server. Review diagnostics, manage certificate-based access and back up reports.
 
-Choose Auto, Français or English in the sidebar. Auto follows the Windows display language and defaults to English outside French locales.
+### Send your first folder
 
-[Guide en français](LISEZMOI.md) · [English user guide](LISEZMOI.en.md)
+1. Install .NET Desktop Runtime 10 x64 and choose one LinkShare package above. For the ZIP, extract all files before running `LinkShare.exe`.
+2. Open **Network** on both PCs and enable networking. Select the other PC, compare its full code with **My identity** on its screen, then confirm **Pair** on both PCs.
+3. Once both show **Online · TLS**, open **Direct transfer**, select the destination and send a folder. The recipient chooses where to save it.
 
-La v0.5 ajoute l'administration des partages SMB locaux, la gestion des autorisations SMB et NTFS, le calcul des droits sur le dossier racine et les sauvegardes de configuration. Choisissez Auto, Français ou English directement dans la barre latérale.
+Already paired? Select the saved computer and click **Test** to check the connection.
 
-La v0.4 ajoute une file de lots, la pause des envois directs, une limite de débit globale, la reprise des blocs reçus, un historique SQLite et les intégrations Windows. Utiliser la v1.0.1 aux deux extrémités.
+## Français
 
-La vue Réseau permet de découvrir les instances locales, d'associer deux identités par IP ou DNS et de vérifier leur présence via TLS mutuel. Envoi direct transfère fichiers et dossiers entre postes associés, avec accord de chaque destinataire et vérification SHA-256. La copie SMB reste disponible séparément. Voir [le guide de connexion](LISEZMOI.md).
+LinkShare permet d’envoyer des fichiers et des dossiers directement entre PC Windows et de gérer les dossiers partagés de plusieurs sites. Vous pouvez l’utiliser sans serveur central.
 
-LinkShare regroupe un inventaire de postes par client et site, une liste des partages Windows locaux et une file de copie vers un dossier local ou SMB existant.
+- **Transférer des fichiers** sur une connexion chiffrée, avec accord du destinataire, reprise après interruption et vérification de l’intégrité par SHA-256.
+- **Administrer les partages Windows** et les autorisations SMB ou NTFS. Monter des lecteurs réseau sur un ou plusieurs postes associés.
+- **Organiser les équipements** par client et par site. Rechercher dans les inventaires, importer ou exporter les configurations.
+- **Superviser les postes** avec le service Windows et le serveur central facultatifs. Consulter les diagnostics, gérer les accès par certificat et sauvegarder les rapports.
 
-[Feuille de route](ROADMAP.md) · [Guide utilisateur](LISEZMOI.md)
+### Envoyer un premier dossier
 
-## Compiler et vérifier
+1. Installez .NET Desktop Runtime 10 x64 et choisissez un seul des trois formats ci-dessus. Pour le ZIP, extrayez tous les fichiers avant de lancer `LinkShare.exe`.
+2. Sur les deux PC, ouvrez **Réseau** et activez-le. Sélectionnez l’autre poste, comparez son code complet avec **Mon identité** sur son écran, puis confirmez **Associer** de chaque côté.
+3. Lorsque les deux postes affichent **En ligne · TLS**, ouvrez **Envoi direct**, sélectionnez le destinataire et envoyez un dossier. Le destinataire choisit où l’enregistrer.
 
-Sur Windows x64, installer le SDK .NET 10 puis lancer dans PowerShell à la racine du dépôt :
+Les postes sont déjà associés ? Sélectionnez le poste enregistré et cliquez sur **Tester** pour vérifier la connexion.
+
+---
+
+**Source code / Code source**<br>
+Build on Windows x64 with .NET SDK 10 and PowerShell 7. / Compilation sous Windows x64 avec le SDK .NET 10 et PowerShell 7.
 
 ```powershell
 .\build.ps1
-.\artifacts\LinkShare\LinkShare.exe
+.\Installer\Build.ps1
 ```
-
-Le script restaure les paquets NuGet, compile la solution en Release, exécute les tests et publie le dossier complet. Conserver les DLL à côté de l'exécutable. Sur un autre poste, installer le runtime .NET Desktop 10 x64. SQLite utilise la bibliothèque winsqlite3 de Windows.
-
-| Projet | Responsabilité |
-| --- | --- |
-| Desktop | Fenêtre WPF, navigation, inventaire des partages locaux |
-| Core | Accès SQLite, import XML transactionnel et copie de fichiers |
-| Tests | Tests de fichiers temporaires, TLS local, droits et reprise |
-| Agent | Service Windows facultatif et rapports |
-| Server | Supervision facultative par HTTPS |
-| Installer | MSI et EXE WiX x64 |
-
-Après la compilation, lancer `.\Installer\Build.ps1` avec PowerShell 7 sur Windows. La sortie se trouve dans artifacts/Release. Pour une compilation signée, fournir `-SigningThumbprint` avec le certificat de signature de code de l’utilisateur. Le script exige une signature valide et horodatée pour le MSI, le moteur et l’EXE. Vérifier les signatures finales avant diffusion.
-
-Le workflow Windows teste les installations sur une machine jetable. Le job de publication de cette préversion est limité à la branche feature/v1.0.1 et aux commits de publication explicites. Une version stable reste conditionnée à la signature et aux essais sur le parc cible.

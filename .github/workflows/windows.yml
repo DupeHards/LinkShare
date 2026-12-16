@@ -37,6 +37,7 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          CHECK_OLD_PACKAGES: ${{ startsWith(github.event.head_commit.message, '[publish-v1]') && 'yes' || 'no' }}
         run: ./Installer/Test.ps1
       - uses: actions/upload-artifact@v4
         with:
@@ -44,9 +45,9 @@ jobs:
           path: artifacts/Release/
           if-no-files-found: error
 
-  publish-preview:
+  publish-official:
     needs: windows
-    if: github.event_name == 'push' && github.repository == 'DupeHards/LinkShare' && github.ref == 'refs/heads/feature/v1.0.1' && startsWith(github.event.head_commit.message, '[publish-1.0.1]')
+    if: github.event_name == 'push' && github.repository == 'DupeHards/LinkShare' && github.ref == 'refs/heads/feature/v1.0-official' && startsWith(github.event.head_commit.message, '[publish-v1]')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -55,16 +56,20 @@ jobs:
         with:
           name: LinkShare-Windows-x64
           path: release
-      - name: Verify and publish unsigned release candidate
+      - name: Verify and publish unsigned release
         working-directory: release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           sha256sum --strict -c SHA256SUMS.txt
-          base=LinkShare-1.0.1-win-x64
+          base=LinkShare-1.0.0-win-x64
           cat > notes.md <<'NOTES'
-          **Préversion non signée / Unsigned release candidate**
+          **Version non signée / Unsigned release**
+
+          Première version officielle, basée sur la préversion 1.0.1. Windows peut afficher le numéro technique 1.0.1.1 pour la mise à niveau.
+
+          First official release based on the 1.0.1 preview. Windows may show installer build 1.0.1.1 for upgrades.
 
           **Réseau** — Sélection lisible, adresse et code préremplis, bouton Tester et diagnostics DNS, TCP et TLS. Comparez les codes et confirmez sur les deux postes. Les associations existantes sont conservées.
 
@@ -74,7 +79,21 @@ jobs:
 
           Windows x64 · .NET Desktop Runtime 10. Choose either installer or extract the portable ZIP. Back up your data and check SHA256SUMS.txt before updating. The server and service remain optional.
 
-          [Guide français](https://github.com/DupeHards/LinkShare/blob/v1.0.1/LISEZMOI.md) · [English guide](https://github.com/DupeHards/LinkShare/blob/v1.0.1/LISEZMOI.en.md)
+          [Guide français](https://github.com/DupeHards/LinkShare/blob/v1.0.0/LISEZMOI.md) · [English guide](https://github.com/DupeHards/LinkShare/blob/v1.0.0/LISEZMOI.en.md)
           NOTES
-          gh release create v1.0.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "LinkShare 1.0.1 · Windows x64" --notes-file notes.md "$base.exe" "$base.msi" "$base.zip" SHA256SUMS.txt
-          gh release view v1.0.1 --repo "$GITHUB_REPOSITORY" --json url,isPrerelease,assets
+          gh release create v1.0.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "LinkShare 1.0 · Windows x64" --notes-file notes.md "$base.exe" "$base.msi" "$base.zip" SHA256SUMS.txt
+          gh release view v1.0.0 --repo "$GITHUB_REPOSITORY" --json url,isPrerelease,assets
+
+          api="repos/$GITHUB_REPOSITORY/releases"
+          gh api "$api/tags/v1.0.0" | jq -e --arg sha "$GITHUB_SHA" '
+            .target_commitish==$sha and .draft==false and .prerelease==false and
+            (.assets | length)==4 and all(.assets[]; .state=="uploaded" and .size>0)'
+          for file in "$base.exe" "$base.msi" "$base.zip" SHA256SUMS.txt; do
+            digest="sha256:$(sha256sum "$file" | cut -d' ' -f1)"
+            gh api "$api/tags/v1.0.0" | jq -e --arg d "$digest" --arg f "$file" 'any(.assets[]; .name==$f and .digest==$d)'
+          done
+          gh api "$api/483802265" | jq -e '.tag_name=="v1.0.1" and .target_commitish=="823a29f113f1425401b845a58e72f766a675ffbc"'
+          gh api "$api/483763889" | jq -e '.tag_name=="v1.0.0-rc.1" and .target_commitish=="4decbf9e128c2da820088695b847485adc964352"'
+          gh api --method PATCH "$api/483802265" -F draft=true | jq -e '.draft==true'
+          gh api --method DELETE "$api/483763889"
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.0.0-rc.1" --jq .ref

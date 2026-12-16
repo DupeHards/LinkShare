@@ -1,5 +1,5 @@
 $ErrorActionPreference='Stop'
-$base=(Resolve-Path artifacts/Release).Path+'\LinkShare-1.0.1-win-x64'
+$base=(Resolve-Path artifacts/Release).Path+'\LinkShare-1.0.0-win-x64'
 $dir=Join-Path $env:ProgramFiles 'LinkShare'
 if (Test-Path $dir) {throw 'Use a clean disposable Windows machine'}
 function Invoke-SetupCheck([string]$File,[string]$Options) {
@@ -25,7 +25,7 @@ Invoke-SetupCheck "$base.exe" '/uninstall /quiet /norestart'
 if (Test-Path "$dir\LinkShare.exe") { throw 'EXE removal' }
 Write-Output 'OK MSI and EXE install, content, WPF startup and removal'
 
-if ($env:GH_TOKEN -and $env:GITHUB_REPOSITORY -eq 'DupeHards/LinkShare') {
+if ($env:CHECK_OLD_PACKAGES -eq 'yes' -and $env:GH_TOKEN -and $env:GITHUB_REPOSITORY -eq 'DupeHards/LinkShare') {
     $old=Join-Path $PWD 'artifacts/Previous'
     gh release download v1.0.0-rc.1 --repo $env:GITHUB_REPOSITORY --dir $old --pattern '*.msi' --pattern '*.exe'
     if ($LASTEXITCODE) {throw 'Cannot download RC1'}
@@ -42,5 +42,22 @@ if ($env:GH_TOKEN -and $env:GITHUB_REPOSITORY -eq 'DupeHards/LinkShare') {
     Test-InstalledFiles
     Invoke-SetupCheck "$base.exe" '/uninstall /quiet /norestart'
     if (Test-Path "$dir\LinkShare.exe") {throw 'EXE upgrade removal'}
-    Write-Output 'OK RC1 to 1.0.1 MSI and EXE upgrades'
+    Write-Output 'OK RC1 to 1.0.0 MSI and EXE upgrades'
+    $old=Join-Path $PWD 'artifacts/PreviousPairing'
+    gh release download v1.0.1 --repo $env:GITHUB_REPOSITORY --dir $old --pattern '*.msi' --pattern '*.exe'
+    if ($LASTEXITCODE) {throw 'Cannot download 1.0.1'}
+    $previous=Join-Path $old 'LinkShare-1.0.1-win-x64'
+    if ((Get-FileHash "$previous.msi").Hash -ne 'f266db90cd4481af31fc6711b5eae54c6837eee13c45decae8d0ec94497170a4' -or
+        (Get-FileHash "$previous.exe").Hash -ne '7625d535da7e7bf218417e43263a06a31dca5ab559e4692385e209b5bcdae0c1') {throw '1.0.1 package mismatch'}
+    Invoke-SetupCheck msiexec.exe "/i ""$previous.msi"" /qn /norestart"
+    Invoke-SetupCheck msiexec.exe "/i ""$base.msi"" /qn /norestart /lv* artifacts\upgrade.log"
+    Test-InstalledFiles
+    Invoke-SetupCheck msiexec.exe "/x ""$base.msi"" /qn /norestart"
+    if (Test-Path "$dir\LinkShare.exe") {throw 'MSI upgrade removal'}
+    Invoke-SetupCheck "$previous.exe" '/quiet /norestart'
+    Invoke-SetupCheck "$base.exe" '/quiet /norestart'
+    Test-InstalledFiles
+    Invoke-SetupCheck "$base.exe" '/uninstall /quiet /norestart'
+    if (Test-Path "$dir\LinkShare.exe") {throw 'EXE upgrade removal'}
+    Write-Output 'OK 1.0.1 to 1.0.0 MSI and EXE upgrades'
 }

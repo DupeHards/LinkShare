@@ -161,7 +161,7 @@ public partial class MainWindow : Window
         foreach (var view in views) view.Visibility = view == views[i] ? Visibility.Visible : Visibility.Collapsed;
         TitleLabel.Text = pages[i];
         ContextLabel.Text = i switch {
-            10 => "LINKSHARE   /   1.0.1",
+            10 => "LINKSHARE   /   1.0.0",
             9 => "HTTPS   /   "+clients.Active.Name,
             8 => "LINKSHARE AGENT   /   "+clients.Active.Name,
             7 => Ui.Pick("DÉPLOIEMENT SMB   /   SESSION WINDOWS","SMB DEPLOYMENT   /   WINDOWS SESSION"),
