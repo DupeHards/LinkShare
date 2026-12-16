@@ -1,0 +1,20 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="LinkShare" Manufacturer="DupeHards" Version="1.0.1.1" Language="1033"
+           UpgradeCode="7C9B443B-F34E-4436-83E2-E2FCF987CECC" Scope="perMachine" InstallerVersion="500">
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="Une version plus récente est installée. A newer version is installed."/>
+    <MediaTemplate EmbedCab="yes"/>
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="LinkShare"/>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenu" Guid="82AB2336-B9DA-4B5F-9B33-9926C5D7537A">
+        <Shortcut Id="LaunchLinkShare" Name="LinkShare" Target="[INSTALLFOLDER]LinkShare.exe" WorkingDirectory="INSTALLFOLDER"/>
+        <RegistryValue Root="HKLM" Key="Software\DupeHards\LinkShare" Name="Installed" Type="integer" Value="1" KeyPath="yes"/>
+      </Component>
+    </StandardDirectory>
+    <Feature Id="Desktop" Title="LinkShare" Level="1">
+      <ComponentGroupRef Id="Payload"/>
+      <ComponentRef Id="StartMenu"/>
+    </Feature>
+  </Package>
+</Wix>

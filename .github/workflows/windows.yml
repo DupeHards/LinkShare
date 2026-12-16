@@ -1,0 +1,99 @@
+name: LinkShare Windows
+on:
+  push:
+    branches: [main, 'feature/**', 'fix/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Compilation, tests et publication
+        shell: pwsh
+        run: ./build.ps1
+      - name: Isolated share lifecycle on a disposable Windows runner
+        if: runner.environment == 'github-hosted'
+        shell: pwsh
+        run: dotnet Tests/bin/Release/net10.0-windows/LinkShare.Tests.dll --smb-lab
+      - name: Agent lifecycle on disposable Windows runner
+        if: runner.environment == 'github-hosted'
+        shell: powershell
+        run: ./Tests/AgentLab.ps1
+      - name: Build Windows installers
+        shell: pwsh
+        run: ./Installer/Build.ps1
+      - name: Install and remove MSI and EXE on disposable Windows runner
+        if: runner.environment == 'github-hosted'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECK_OLD_PACKAGES: ${{ startsWith(github.event.head_commit.message, '[publish-v1]') && 'yes' || 'no' }}
+        run: ./Installer/Test.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LinkShare-Windows-x64
+          path: artifacts/Release/
+          if-no-files-found: error
+
+  publish-official:
+    needs: windows
+    if: github.event_name == 'push' && github.repository == 'DupeHards/LinkShare' && github.ref == 'refs/heads/feature/v1.0-official' && startsWith(github.event.head_commit.message, '[publish-v1]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: LinkShare-Windows-x64
+          path: release
+      - name: Verify and publish unsigned release
+        working-directory: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha256sum --strict -c SHA256SUMS.txt
+          base=LinkShare-1.0.0-win-x64
+          cat > notes.md <<'NOTES'
+          **Version non signée / Unsigned release**
+
+          Première version officielle, basée sur la préversion 1.0.1. Windows peut afficher le numéro technique 1.0.1.1 pour la mise à niveau.
+
+          First official release based on the 1.0.1 preview. Windows may show installer build 1.0.1.1 for upgrades.
+
+          **Réseau** — Sélection lisible, adresse et code préremplis, bouton Tester et diagnostics DNS, TCP et TLS. Comparez les codes et confirmez sur les deux postes. Les associations existantes sont conservées.
+
+          **Network** — Improved row contrast, automatic address and code entry, a Test button and DNS, TCP and TLS diagnostics. Compare codes and confirm on both computers. Existing pairings are retained.
+
+          Windows x64 · .NET Desktop Runtime 10. Les installateurs EXE et MSI installent la même application. Choisissez un seul format ou extrayez le ZIP portable. Sauvegardez vos données et vérifiez SHA256SUMS.txt avant mise à jour. Le serveur et le service restent facultatifs.
+
+          Windows x64 · .NET Desktop Runtime 10. Choose either installer or extract the portable ZIP. Back up your data and check SHA256SUMS.txt before updating. The server and service remain optional.
+
+          [Guide français](https://github.com/DupeHards/LinkShare/blob/v1.0.0/LISEZMOI.md) · [English guide](https://github.com/DupeHards/LinkShare/blob/v1.0.0/LISEZMOI.en.md)
+          NOTES
+          gh release create v1.0.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title "LinkShare 1.0 · Windows x64" --notes-file notes.md "$base.exe" "$base.msi" "$base.zip" SHA256SUMS.txt
+          gh release view v1.0.0 --repo "$GITHUB_REPOSITORY" --json url,isPrerelease,assets
+
+          api="repos/$GITHUB_REPOSITORY/releases"
+          gh api "$api/tags/v1.0.0" | jq -e --arg sha "$GITHUB_SHA" '
+            .target_commitish==$sha and .draft==false and .prerelease==false and
+            (.assets | length)==4 and all(.assets[]; .state=="uploaded" and .size>0)'
+          for file in "$base.exe" "$base.msi" "$base.zip" SHA256SUMS.txt; do
+            digest="sha256:$(sha256sum "$file" | cut -d' ' -f1)"
+            gh api "$api/tags/v1.0.0" | jq -e --arg d "$digest" --arg f "$file" 'any(.assets[]; .name==$f and .digest==$d)'
+          done
+          gh api "$api/483802265" | jq -e '.tag_name=="v1.0.1" and .target_commitish=="823a29f113f1425401b845a58e72f766a675ffbc"'
+          gh api "$api/483763889" | jq -e '.tag_name=="v1.0.0-rc.1" and .target_commitish=="4decbf9e128c2da820088695b847485adc964352"'
+          gh api --method PATCH "$api/483802265" -F draft=true | jq -e '.draft==true'
+          gh api --method DELETE "$api/483763889"
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v1.0.0-rc.1" --jq .ref

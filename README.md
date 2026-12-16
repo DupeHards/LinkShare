@@ -1,11 +1,11 @@
 # LinkShare
 
-**File transfers and SMB management for Windows**  
+**File transfers and SMB management for Windows**<br>
 **Transfert de fichiers et gestion des partages SMB sous Windows**
 
 [Download v1.0.0 · Télécharger](https://github.com/DupeHards/LinkShare/releases/tag/v1.0.0) · [English guide](https://github.com/DupeHards/LinkShare/blob/v1.0.0/LISEZMOI.en.md) · [Guide français](https://github.com/DupeHards/LinkShare/blob/v1.0.0/LISEZMOI.md) · [Source v1.0.0](https://github.com/DupeHards/LinkShare/tree/v1.0.0)
 
-> **v1.0.0 · Unsigned release / Version non signée**  
+> **v1.0.0 · Unsigned release / Version non signée**<br>
 > Windows x64 · .NET Desktop Runtime 10 · English / Français
 
 | Download | English | Français |
@@ -55,7 +55,10 @@ Les postes sont déjà associés ? Sélectionnez le poste enregistré et cliquez
 
 ---
 
-**Source code / Code source**  
-The default branch still contains the original prototype. To build v1.0.0, use the [v1.0.0 tag](https://github.com/DupeHards/LinkShare/tree/v1.0.0) with the .NET 10 SDK and run `.\build.ps1` on Windows x64.
+**Source code / Code source**<br>
+Build on Windows x64 with .NET SDK 10 and PowerShell 7. / Compilation sous Windows x64 avec le SDK .NET 10 et PowerShell 7.
 
-La branche par défaut contient encore le prototype initial. Pour compiler la version publiée, utilisez le [code de la v1.0.0](https://github.com/DupeHards/LinkShare/tree/v1.0.0) avec le SDK .NET 10 et lancez `.\build.ps1` sous Windows x64.
+```powershell
+.\build.ps1
+.\Installer\Build.ps1
+```
